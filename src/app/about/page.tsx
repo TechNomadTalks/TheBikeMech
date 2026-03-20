@@ -20,7 +20,7 @@ const team = [
   {
     name: "Clive Berry",
     role: "Owner & Lead Mechanic",
-    bio: "8+ years of experience in bicycle mechanics. Known for servicing at major events like Sani2c, Go2Berg, and Berg n Bush.",
+    bio: "Full time bicycle repair specialist since 2017. Known for servicing at major events like Sani2c, Go2Berg, and Berg n Bush.",
     specialties: ["Event Support", "Custom Builds", "Mountain Bikes", "Road Bikes"],
   },
 ];

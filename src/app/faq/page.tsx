@@ -53,7 +53,7 @@ const faqCategories = [
     questions: [
       {
         question: "Do you sell second-hand bikes?",
-        answer: "Yes! We have a selection of quality-checked pre-owned bicycles for sale. All our used bikes undergo a full service and safety check before being listed. Check our Sales page or Facebook Marketplace for current listings.",
+        answer: "Yes! We have a selection of quality-checked pre-owned bicycles for sale. All our used bikes undergo a full service and safety check before being listed. Check our Sales page or BikeHub for current listings.",
       },
       {
         question: "Do you accept trade-ins?",

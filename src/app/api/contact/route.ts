@@ -1,6 +1,33 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 
+const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
+const RATE_LIMIT = 5;
+const RATE_WINDOW_MS = 60 * 1000;
+
+function checkRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const record = rateLimitMap.get(ip);
+  
+  if (!record || now > record.resetTime) {
+    rateLimitMap.set(ip, { count: 1, resetTime: now + RATE_WINDOW_MS });
+    return true;
+  }
+  
+  if (record.count >= RATE_LIMIT) {
+    return false;
+  }
+  
+  record.count++;
+  return true;
+}
+
+function getClientIP(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0].trim();
+  return request.headers.get("x-real-ip") || "unknown";
+}
+
 const emailStyles = `
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -107,6 +134,14 @@ const customerEmailTemplate = (name: string, service: string, date: string) => `
 
 export async function POST(request: Request) {
   try {
+    const clientIP = getClientIP(request);
+    if (!checkRateLimit(clientIP)) {
+      return NextResponse.json(
+        { error: "Too many requests. Please try again later." },
+        { status: 429 }
+      );
+    }
+
     const body = await request.json();
     const { name, email, phone, service, date, message } = body;
 
@@ -116,6 +151,24 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return NextResponse.json(
+        { error: "Invalid email address" },
+        { status: 400 }
+      );
+    }
+
+    if (message.length > 5000) {
+      return NextResponse.json(
+        { error: "Message too long" },
+        { status: 400 }
+      );
+    }
+
+    const sanitizedName = name.slice(0, 100);
+    const sanitizedMessage = message.slice(0, 5000);
 
     const transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST,
@@ -131,15 +184,15 @@ export async function POST(request: Request) {
       from: process.env.SMTP_FROM,
       to: process.env.SMTP_FROM,
       replyTo: email,
-      subject: `New Booking - ${name} - ${service || "General Inquiry"}`,
-      html: ownerEmailTemplate(name, email, phone, service, date, message),
+      subject: `New Booking - ${sanitizedName} - ${service || "General Inquiry"}`,
+      html: ownerEmailTemplate(sanitizedName, email, phone, service, date, sanitizedMessage),
     });
 
     await transporter.sendMail({
       from: process.env.SMTP_FROM,
       to: email,
       subject: "Booking Confirmed - The Bike Mech",
-      html: customerEmailTemplate(name, service, date),
+      html: customerEmailTemplate(sanitizedName, service, date),
     });
 
     return NextResponse.json({ success: true, message: "Email sent successfully" });

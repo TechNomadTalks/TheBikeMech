@@ -9,6 +9,7 @@ export interface SanityService {
   popular: boolean;
   fromPrice: boolean;
   icon: string;
+  showPriceNote: boolean;
 }
 
 export async function getServices(): Promise<SanityService[]> {
@@ -21,7 +22,8 @@ export async function getServices(): Promise<SanityService[]> {
       features,
       popular,
       fromPrice,
-      icon
+      icon,
+      showPriceNote
     }
   `);
 }

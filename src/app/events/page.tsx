@@ -23,13 +23,13 @@ export default function EventsPage() {
           </p>
           
           <Link 
-            href="https://wa.me/27623235295?text=I want to learn more about your events" 
+            href="https://wa.me/27623235295?text=I want to book my service package at an event" 
             target="_blank"
             rel="noopener noreferrer"
           >
             <Button className="btn-primary">
               <MessageCircle className="w-4 h-4 mr-2" />
-              Chat About Events
+              Chat to book your service package at an event
             </Button>
           </Link>
         </div>

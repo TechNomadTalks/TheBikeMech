@@ -13,7 +13,6 @@ const navLinks = [
   { href: "/services", label: "Services" },
   { href: "/sales", label: "Sales" },
   { href: "/gallery", label: "Gallery" },
-  { href: "/blog", label: "Blog" },
   { href: "/events", label: "Events" },
   { href: "/faq", label: "FAQ" },
   { href: "/about", label: "About" },
@@ -57,7 +56,7 @@ export function Navbar() {
             <img 
               src="/images/logo.png" 
               alt="The Bike Mech" 
-              className="h-10 w-auto max-w-[140px]"
+              className="h-10 md:h-12 w-auto max-w-[140px] md:max-w-[180px]"
             />
           </Link>
 

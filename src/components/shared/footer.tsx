@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { MapPin, Phone, Mail, Clock, Facebook, Linkedin } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, Facebook, Instagram } from "lucide-react";
 
 const quickLinks = [
   { href: "/", label: "Home" },
   { href: "/services", label: "Services" },
   { href: "/sales", label: "Bikes for Sale" },
   { href: "/gallery", label: "Gallery" },
+  { href: "/events", label: "Events" },
 ];
 
 const serviceLinks = [
@@ -43,13 +44,13 @@ export function Footer() {
                 <Facebook className="w-5 h-5" />
               </a>
               <a
-                href="https://za.linkedin.com/in/clive-berry-62a671192"
+                href="https://instagram.com/thebikemech"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-zinc-400 hover:text-[#22c55e] hover:bg-white/10 transition-all"
-                aria-label="LinkedIn"
+                aria-label="Instagram"
               >
-                <Linkedin className="w-5 h-5" />
+                <Instagram className="w-5 h-5" />
               </a>
             </div>
           </div>

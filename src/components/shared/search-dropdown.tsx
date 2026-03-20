@@ -7,8 +7,8 @@ import { Search, X, HelpCircle, Package, Home, Image, FileText, MessageCircle, B
 import Link from "next/link";
 
 interface SearchResult {
-  type: "service" | "bike" | "blog" | "faq" | "page";
-  item: Service | Bike | BlogPost | FAQ | SitePage;
+  type: "service" | "bike" | "faq" | "page";
+  item: Service | Bike | FAQ | SitePage;
   score: number;
 }
 
@@ -25,12 +25,7 @@ interface Bike {
   category: string;
 }
 
-interface BlogPost {
-  id: number;
-  title: string;
-  excerpt: string;
-  category: string;
-}
+
 
 interface FAQ {
   question: string;
@@ -69,15 +64,6 @@ const bikes = [
   { id: 8, title: "Raleigh Kids Detour 24\"", description: "Quality kids bike suitable for ages 9-12", category: "Kids Bikes" },
 ];
 
-const blogPosts = [
-  { id: 1, title: "Maintaining Your Bike Chain", excerpt: "Learn how to properly clean, lubricate, and maintain your bike chain", category: "Maintenance Tips" },
-  { id: 2, title: "When to Replace Brake Pads", excerpt: "Knowing when to replace your brake pads is crucial for safety", category: "Safety" },
-  { id: 3, title: "Winter Riding Tips", excerpt: "Don't let the cold stop you from riding!", category: "Tips & Tricks" },
-  { id: 4, title: "How to Choose the Right Bike Size", excerpt: "Getting the right size is essential for comfort and performance", category: "Buying Guides" },
-  { id: 5, title: "The Complete Guide to Tubeless Tyres", excerpt: "Everything you need to know about tubeless tyres", category: "Technical" },
-  { id: 6, title: "Basic Bike Tools Every Cyclist Should Own", excerpt: "Be prepared for roadside repairs and basic maintenance", category: "Maintenance Tips" },
-];
-
 const faqs = [
   { question: "What services do you offer?", answer: "We offer basic tune-ups, full services, brake adjustments, gear tuning, chain replacements, tube/tyres repairs, and more.", category: "Services" },
   { question: "How long does a typical service take?", answer: "A basic tune-up typically takes 1-2 hours, full service 3-4 hours", category: "Services" },
@@ -99,7 +85,7 @@ const sitePages: SitePage[] = [
   { id: "services", title: "Services", href: "/services", icon: Wrench },
   { id: "sales", title: "Bikes For Sale", href: "/sales", icon: Bike },
   { id: "gallery", title: "Gallery", href: "/gallery", icon: Image },
-  { id: "blog", title: "Blog", href: "/blog", icon: FileText },
+  { id: "events", title: "Events", href: "/events", icon: HelpCircle },
   { id: "faq", title: "FAQ", href: "/faq", icon: HelpCircle },
   { id: "about", title: "About Us", href: "/about", icon: FileText },
   { id: "contact", title: "Contact Us", href: "/contact", icon: MessageCircle },
@@ -143,7 +129,6 @@ export function SearchDropdown({ className = "", onClose }: SearchDropdownProps)
 
     simpleSearch(services, ['name', 'description'], term).slice(0, 3).forEach(item => searchResults.push({ type: "service", item, score: 1 }));
     simpleSearch(bikes, ['title', 'description', 'category'], term).slice(0, 3).forEach(item => searchResults.push({ type: "bike", item, score: 1 }));
-    simpleSearch(blogPosts, ['title', 'excerpt', 'category'], term).slice(0, 2).forEach(item => searchResults.push({ type: "blog", item, score: 1 }));
     simpleSearch(faqs, ['question', 'answer', 'category'], term).slice(0, 3).forEach(item => searchResults.push({ type: "faq", item, score: 1 }));
     simpleSearch(sitePages, ['title', 'id'], term).slice(0, 2).forEach(item => searchResults.push({ type: "page", item, score: 1 }));
 
@@ -168,7 +153,6 @@ export function SearchDropdown({ className = "", onClose }: SearchDropdownProps)
     switch (result.type) {
       case "service": router.push(`/services#${(result.item as Service).id}`); break;
       case "bike": router.push("/sales"); break;
-      case "blog": router.push("/blog"); break;
       case "faq": router.push("/faq"); break;
       case "page": router.push((result.item as SitePage).href); break;
     }
@@ -179,7 +163,6 @@ export function SearchDropdown({ className = "", onClose }: SearchDropdownProps)
     switch (result.type) {
       case "service": return <Wrench className="w-4 h-4" />;
       case "bike": return <Bike className="w-4 h-4" />;
-      case "blog": return <FileText className="w-4 h-4" />;
       case "faq": return <HelpCircle className="w-4 h-4" />;
       case "page": {
         const PageIcon = (result.item as SitePage).icon;
@@ -193,7 +176,6 @@ export function SearchDropdown({ className = "", onClose }: SearchDropdownProps)
     switch (result.type) {
       case "service": return (result.item as Service).name;
       case "bike": return (result.item as Bike).title;
-      case "blog": return (result.item as BlogPost).title;
       case "faq": return (result.item as FAQ).question;
       case "page": return (result.item as SitePage).title;
       default: return "";
@@ -204,7 +186,6 @@ export function SearchDropdown({ className = "", onClose }: SearchDropdownProps)
     switch (result.type) {
       case "service": return (result.item as Service).description;
       case "bike": return (result.item as Bike).description;
-      case "blog": return (result.item as BlogPost).excerpt;
       case "faq": return (result.item as FAQ).answer;
       case "page": return "";
       default: return "";
@@ -215,7 +196,6 @@ export function SearchDropdown({ className = "", onClose }: SearchDropdownProps)
     switch (type) {
       case "service": return "Service";
       case "bike": return "Bike";
-      case "blog": return "Blog";
       case "faq": return "FAQ";
       case "page": return "Page";
       default: return "";
@@ -226,7 +206,6 @@ export function SearchDropdown({ className = "", onClose }: SearchDropdownProps)
     switch (type) {
       case "service": return "bg-green-500/20 text-green-400";
       case "bike": return "bg-blue-500/20 text-blue-400";
-      case "blog": return "bg-purple-500/20 text-purple-400";
       case "faq": return "bg-orange-500/20 text-orange-400";
       case "page": return "bg-cyan-500/20 text-cyan-400";
       default: return "bg-zinc-500/20 text-zinc-400";
@@ -255,7 +234,7 @@ export function SearchDropdown({ className = "", onClose }: SearchDropdownProps)
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
           onFocus={() => query && setIsOpen(true)}
-          placeholder="Search services, bikes, blog..."
+          placeholder="Search services, bikes..."
           className="flex-1 bg-transparent border-none outline-none text-white text-sm placeholder:text-zinc-500 ml-2 min-w-0"
         />
         {query && (

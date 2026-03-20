@@ -1,6 +1,10 @@
 const eventTemplates = [
   { title: 'None', value: '' },
-  { title: 'Sani2c', value: 'sani2c' },
+  { title: 'Sani2c Adventure', value: 'sani2c_adventure' },
+  { title: 'Sani2c OG', value: 'sani2c_og' },
+  { title: 'Berg&Bush 2 Day', value: 'bergbush_2day' },
+  { title: 'Berg&Bush Descent', value: 'bergbush_descent' },
+  { title: 'Go2Sea', value: 'go2sea' },
   { title: 'Go2Berg', value: 'go2berg' },
   { title: 'Berg n Bush', value: 'bergbush' },
   { title: 'Coastal Krash', value: 'coastalkrash' },
@@ -11,12 +15,40 @@ const eventTemplates = [
 ]
 
 const templateDefaults: Record<string, { type?: string; distance?: string; entryFee?: string; location?: string; description?: string }> = {
-  sani2c: {
+  sani2c_adventure: {
     type: 'race',
     distance: '270km',
     entryFee: 'R2,200 - R2,800',
     location: 'Drakensberg to Coast',
-    description: '3-day mountain bike race from the Drakensberg to the Coast.',
+    description: 'Sani2C Adventure - 3-day mountain bike race from the Drakensberg to the Coast.',
+  },
+  sani2c_og: {
+    type: 'race',
+    distance: '270km',
+    entryFee: 'R2,200 - R2,800',
+    location: 'Drakensberg to Coast',
+    description: 'Sani2C OG - 3-day mountain bike race from the Drakensberg to the Coast.',
+  },
+  bergbush_2day: {
+    type: 'race',
+    distance: '120km',
+    entryFee: 'R1,800 - R2,200',
+    location: 'Drakensberg',
+    description: 'Berg&Bush 2 Day - 2-day mountain bike race in the Drakensberg.',
+  },
+  bergbush_descent: {
+    type: 'race',
+    distance: '240km',
+    entryFee: 'R2,400 - R3,000',
+    location: 'Drakensberg',
+    description: 'Berg&Bush Descent - 3-day mountain bike adventure in the Drakensberg.',
+  },
+  go2sea: {
+    type: 'race',
+    distance: '350km',
+    entryFee: 'R3,500 - R4,500',
+    location: 'Drakensberg to Sea',
+    description: 'Go2Sea - Multi-day mountain bike race from the Drakensberg to the Sea.',
   },
   go2berg: {
     type: 'race',

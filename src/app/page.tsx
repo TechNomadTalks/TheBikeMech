@@ -22,6 +22,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { getSiteSettings, type SanitySiteSettings } from "@/sanity/lib/siteSettings";
 
 // Services data
 const services = [
@@ -45,13 +46,14 @@ const services = [
   },
 ];
 
-// Stats data
-const stats = [
-  { value: 5000, suffix: "+", label: "Bikes Serviced", icon: Bike },
-  { value: 15, suffix: "+", label: "Years Experience", icon: Award },
-  { value: 98, suffix: "%", label: "Customer Satisfaction", icon: Star },
-  { value: 24, suffix: "hr", label: "Emergency Response", icon: Clock },
-];
+function getStats(settings: SanitySiteSettings | null) {
+  return [
+    { value: settings?.bikesServiced || 5000, suffix: "+", label: "Bikes Serviced", icon: Bike },
+    { value: settings?.yearsExperience || 15, suffix: "+", label: "Years Experience", icon: Award },
+    { value: settings?.customerSatisfaction || 98, suffix: "%", label: "Customer Satisfaction", icon: Star },
+    { value: settings?.emergencyResponse || 24, suffix: "hr", label: "Emergency Response", icon: Clock },
+  ];
+}
 
 // Testimonials data
 const testimonials = [
@@ -205,10 +207,25 @@ const stagger = {
 };
 
 export default function HomePage() {
+  const [siteSettings, setSiteSettings] = useState<SanitySiteSettings | null>(null);
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
-  const [counters, setCounters] = useState(stats.map(() => 0));
+  const [counters, setCounters] = useState<number[]>([0, 0, 0, 0]);
   const counterRef = useRef<HTMLDivElement>(null);
   const hasAnimated = useRef(false);
+
+  const stats = getStats(siteSettings);
+
+  useEffect(() => {
+    async function fetchSettings() {
+      try {
+        const settings = await getSiteSettings();
+        setSiteSettings(settings);
+      } catch (error) {
+        console.error('Failed to fetch site settings:', error);
+      }
+    }
+    fetchSettings();
+  }, []);
 
   // Animate counters when in view
   useEffect(() => {

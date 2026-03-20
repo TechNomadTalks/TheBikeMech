@@ -38,6 +38,13 @@ export default {
       description: 'Show "From" before price',
     },
     {
+      name: 'showPriceNote',
+      title: 'Show Price Note',
+      type: 'boolean',
+      initialValue: false,
+      description: 'Show note about prices excluding parts and collection/delivery options',
+    },
+    {
       name: 'icon',
       title: 'Icon',
       type: 'string',

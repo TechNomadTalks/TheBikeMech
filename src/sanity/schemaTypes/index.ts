@@ -1,9 +1,9 @@
 import { type SchemaTypeDefinition } from 'sanity'
 import service from './service'
-import blogPost from './blogPost'
 import galleryImage from './galleryImage'
 import event from './event'
+import siteSettings from './siteSettings'
 
 export const schema: { types: SchemaTypeDefinition[] } = {
-  types: [service, blogPost, galleryImage, event],
+  types: [service, galleryImage, event, siteSettings],
 }

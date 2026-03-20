@@ -153,7 +153,7 @@ export default function ServicesPage() {
 
                   <p className="text-zinc-400 text-sm mb-4">{service.description}</p>
 
-                  <ul className="space-y-2 mb-6">
+                  <ul className="space-y-2 mb-4">
                     {(service.features || []).map((feature) => (
                       <li key={feature} className="flex items-center gap-2 text-sm text-zinc-300">
                         <CheckCircle2 className="w-4 h-4 text-[#22c55e] flex-shrink-0" />
@@ -161,6 +161,12 @@ export default function ServicesPage() {
                       </li>
                     ))}
                   </ul>
+
+                  {(service as any).showPriceNote && (
+                    <p className="text-xs text-zinc-500 italic mb-4">
+                      Prices exclude parts. Collection and delivery options available.
+                    </p>
+                  )}
 
                   <Link href={`/contact?service=${service.id}`} className="block">
                     <Button className="w-full btn-primary">

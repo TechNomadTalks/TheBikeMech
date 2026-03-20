@@ -3,9 +3,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import Script from "next/script";
-import { 
-  Facebook, 
+import {
   Filter, 
   Bike, 
   ExternalLink,
@@ -130,7 +128,7 @@ export default function SalesPage() {
           </p>
         </motion.div>
 
-        {/* Facebook Marketplace Section */}
+        {/* BikeHub Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -138,51 +136,29 @@ export default function SalesPage() {
           className="glass-card p-8 mb-12"
         >
           <div className="flex flex-col lg:flex-row items-center gap-6">
-            <div className="w-16 h-16 rounded-2xl bg-[#1877f2]/20 flex items-center justify-center flex-shrink-0">
-              <Facebook className="w-8 h-8 text-[#1877f2]" />
+            <div className="w-16 h-16 rounded-2xl bg-[#22c55e]/20 flex items-center justify-center flex-shrink-0">
+              <Bike className="w-8 h-8 text-[#22c55e]" />
             </div>
             <div className="flex-1 text-center lg:text-left">
               <h2 className="text-xl font-semibold text-white mb-2">
-                Follow Us on Facebook Marketplace
+                Clive TheBikeMech on BikeHub
               </h2>
               <p className="text-zinc-400 text-sm">
-                See our latest listings, new arrivals, and special deals on Facebook Marketplace. 
+                Browse our full inventory on BikeHub.co.za - South Africa's largest bike marketplace. 
                 New bikes added weekly!
               </p>
             </div>
             <a
-              href={process.env.NEXT_PUBLIC_FACEBOOK_URL || "https://facebook.com/marketplace"}
+              href="https://bikehub.co.za"
               target="_blank"
               rel="noopener noreferrer"
               className="flex-shrink-0"
             >
-              <Button className="bg-[#1877f2] hover:bg-[#1877f2]/90 text-white px-6">
-                View Marketplace
+              <Button className="bg-[#22c55e] hover:bg-[#22c55e]/90 text-black px-6">
+                View on BikeHub
                 <ExternalLink className="ml-2 w-4 h-4" />
               </Button>
             </a>
-          </div>
-          
-          {/* Facebook Page Plugin Embed */}
-          <div className="mt-6">
-            <div 
-              className="fb-page" 
-              data-href={process.env.NEXT_PUBLIC_FACEBOOK_URL || "https://www.facebook.com/TheBikeMechSA"}
-              data-tabs="marketplace" 
-              data-width="" 
-              data-height="500"
-              data-small-header="false" 
-              data-adapt-container-width="true" 
-              data-hide-cover="false" 
-              data-show-facepile="true"
-            >
-              <blockquote 
-                cite={process.env.NEXT_PUBLIC_FACEBOOK_URL || "https://www.facebook.com/TheBikeMechSA"} 
-                className="fb-xfbml-parse-ignore"
-              >
-                <a href={process.env.NEXT_PUBLIC_FACEBOOK_URL || "https://www.facebook.com/TheBikeMechSA"}>The Bike Mech</a>
-              </blockquote>
-            </div>
           </div>
         </motion.div>
 
@@ -337,7 +313,6 @@ export default function SalesPage() {
           </div>
         </motion.div>
       </div>
-      <Script async defer src="https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v18.0" crossOrigin="anonymous" strategy="lazyOnload" />
     </div>
   );
 }
