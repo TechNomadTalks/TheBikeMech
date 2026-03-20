@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import {
-  Filter, 
   Bike, 
   ExternalLink,
   ArrowRight,
@@ -15,8 +14,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-
-const categories = ["All", "Mountain Bikes", "Road Bikes", "Kids Bikes", "Cruisers", "E-Bikes"];
 
 const sampleBikes = [
   {
@@ -99,12 +96,7 @@ const fadeInUp = {
 };
 
 export default function SalesPage() {
-  const [selectedCategory, setSelectedCategory] = useState("All");
   const [expandedBike, setExpandedBike] = useState<number | null>(null);
-
-  const filteredBikes = selectedCategory === "All"
-    ? sampleBikes
-    : sampleBikes.filter((bike) => bike.category === selectedCategory);
 
   return (
     <div className="py-12 px-4 lg:px-8">
@@ -124,7 +116,7 @@ export default function SalesPage() {
           </h1>
           <p className="text-zinc-400 max-w-2xl mx-auto">
             Browse our selection of quality-checked pre-owned bicycles. All bikes are 
-            serviced and ready to ride. Updated regularly on Facebook Marketplace.
+            serviced and ready to ride. View our full inventory on BikeHub.co.za.
           </p>
         </motion.div>
 
@@ -162,35 +154,9 @@ export default function SalesPage() {
           </div>
         </motion.div>
 
-        {/* Category Filter */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3 }}
-          className="mb-8"
-        >
-          <div className="flex items-center gap-2 mb-4">
-            <Filter className="w-5 h-5 text-[#22c55e]" />
-            <span className="text-white font-medium">Filter by Category</span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {categories.map((category) => (
-              <Button
-                key={category}
-                variant={selectedCategory === category ? "default" : "outline"}
-                size="sm"
-                onClick={() => setSelectedCategory(category)}
-                className={selectedCategory === category ? "btn-primary" : "btn-secondary"}
-              >
-                {category}
-              </Button>
-            ))}
-          </div>
-        </motion.div>
-
         {/* Bikes Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-12">
-          {filteredBikes.map((bike, index) => (
+          {sampleBikes.map((bike, index) => (
             <motion.div
               key={bike.id}
               initial={{ opacity: 0, y: 20 }}

@@ -532,8 +532,8 @@ export default function HomePage() {
             className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-6"
           >
             {[
-              { number: '8+', label: 'Years Experience', icon: '🔧' },
-              { number: '500+', label: 'Bikes Serviced', icon: '🚴' },
+              { number: `${siteSettings?.yearsExperience || 15}+`, label: 'Years Experience', icon: '🔧' },
+              { number: `${siteSettings?.bikesServiced || 5000}+`, label: 'Bikes Serviced', icon: '🚴' },
               { number: '50+', label: 'Events Covered', icon: '🏆' },
               { number: '100%', label: 'Quality Guarantee', icon: '✅' },
             ].map((stat, index) => (
