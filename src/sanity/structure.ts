@@ -1,14 +1,50 @@
 import type {StructureResolver} from 'sanity/structure'
 
 const templateInitialValues: Record<string, Record<string, string>> = {
-  sani2c: {
+  sani2c_adventure: {
     _type: 'event',
-    name: 'Sani2c',
+    name: 'Sani2C Adventure',
     type: 'race',
     distance: '270km',
     entryFee: 'R2,200 - R2,800',
     location: 'Drakensberg to Coast',
     description: '3-day mountain bike race from the Drakensberg to the Coast.',
+  },
+  sani2c_og: {
+    _type: 'event',
+    name: 'Sani2C OG',
+    type: 'race',
+    distance: '270km',
+    entryFee: 'R2,200 - R2,800',
+    location: 'Drakensberg to Coast',
+    description: '3-day mountain bike race from the Drakensberg to the Coast.',
+  },
+  bergbush_2day: {
+    _type: 'event',
+    name: 'Berg&Bush 2 Day',
+    type: 'race',
+    distance: '120km',
+    entryFee: 'R1,800 - R2,200',
+    location: 'Drakensberg',
+    description: '2-day mountain bike race in the Drakensberg.',
+  },
+  bergbush_descent: {
+    _type: 'event',
+    name: 'Berg&Bush Descent',
+    type: 'race',
+    distance: '240km',
+    entryFee: 'R2,400 - R3,000',
+    location: 'Drakensberg',
+    description: '3-day mountain bike adventure in the Drakensberg.',
+  },
+  go2sea: {
+    _type: 'event',
+    name: 'Go2Sea',
+    type: 'race',
+    distance: '350km',
+    entryFee: 'R3,500 - R4,500',
+    location: 'Drakensberg to Sea',
+    description: 'Multi-day mountain bike race from the Drakensberg to the Sea.',
   },
   go2berg: {
     _type: 'event',
@@ -86,9 +122,11 @@ export const structure: StructureResolver = (S) => {
       .views([S.view.form()])
   }
 
-  return S.list()
+    return S.list()
     .title('Content')
     .items([
+      S.divider(),
+      S.documentTypeListItem('siteSettings').title('⚙️ Site Settings'),
       S.divider(),
       S.listItem({
         id: 'quick-create-events',
@@ -98,10 +136,34 @@ export const structure: StructureResolver = (S) => {
             .title('Select Template')
             .items([
               S.listItem({
-                id: 'sani2c',
-                title: '+ Sani2c (3-day race, 270km)',
+                id: 'sani2c_adventure',
+                title: '+ Sani2C Adventure (6-8 May 2026)',
                 schemaType: 'event',
-                child: () => createWithTemplate('sani2c'),
+                child: () => createWithTemplate('sani2c_adventure'),
+              }),
+              S.listItem({
+                id: 'sani2c_og',
+                title: '+ Sani2C OG (7-9 May 2026)',
+                schemaType: 'event',
+                child: () => createWithTemplate('sani2c_og'),
+              }),
+              S.listItem({
+                id: 'bergbush_2day',
+                title: '+ Berg&Bush 2 Day (30-31 May 2026)',
+                schemaType: 'event',
+                child: () => createWithTemplate('bergbush_2day'),
+              }),
+              S.listItem({
+                id: 'bergbush_descent',
+                title: '+ Berg&Bush Descent (5-7 June 2026)',
+                schemaType: 'event',
+                child: () => createWithTemplate('bergbush_descent'),
+              }),
+              S.listItem({
+                id: 'go2sea',
+                title: '+ Go2Sea (10-17 September 2026)',
+                schemaType: 'event',
+                child: () => createWithTemplate('go2sea'),
               }),
               S.listItem({
                 id: 'go2berg',
