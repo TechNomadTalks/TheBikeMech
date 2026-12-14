@@ -6,6 +6,7 @@ export function proxy(request: NextRequest) {
   const contentSecurityPolicy = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+    `script-src-elem 'self' 'nonce-${nonce}' https://core.sanity-cdn.com`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://cdn.sanity.io",
     "font-src 'self' data:",

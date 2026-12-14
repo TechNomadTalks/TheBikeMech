@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "standalone",
   reactStrictMode: false,
+  typescript: {
+    ignoreBuildErrors: process.env.NEXT_BUILD_SKIP_TYPECHECK === "1",
+  },
   experimental: {
     cpus: 1,
   },

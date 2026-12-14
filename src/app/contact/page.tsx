@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import dynamic from "next/dynamic";
+import { useSearchParams } from "next/navigation";
 import { 
   Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -42,11 +43,12 @@ const Calendar = dynamic(() => import("@/components/ui/calendar").then(mod => ({
 });
 
 export default function ContactPage() {
+  const searchParams = useSearchParams();
   const [formData, setFormData] = useState<ContactFormData>({
     name: "",
     email: "",
     phone: "",
-    service: "",
+    service: searchParams.get("service") || "",
     date: "",
     message: "",
     website: "",
@@ -56,17 +58,6 @@ export default function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const { toast } = useToast();
-
-  useEffect(() => {
-    const requestedService = new URLSearchParams(window.location.search).get("service");
-    if (!requestedService) return;
-    // URL query parameters are only available in the browser after hydration.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setFormData((current) => ({
-      ...current,
-      service: requestedService,
-    }));
-  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

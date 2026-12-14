@@ -9,6 +9,8 @@ import { BackToTopButton } from "@/components/shared/back-to-top";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://thebikemech.co.za";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   alternates: {

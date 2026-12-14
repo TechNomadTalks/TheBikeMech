@@ -21,6 +21,8 @@ npm run dev
 npm run build
 ```
 
+Run `npm run lint` to check the source before deployment.
+
 ## Environment variables
 
 Configure the following names in the deployment environment:
