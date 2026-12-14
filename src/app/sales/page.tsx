@@ -39,7 +39,7 @@ export default function SalesPage() {
     <div className="py-12 px-4 lg:px-8">
       <div className="container mx-auto">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-12"
         >
@@ -50,7 +50,8 @@ export default function SalesPage() {
             Pre-Owned Bikes in Umtentweni
           </h1>
           <p className="text-zinc-400 max-w-2xl mx-auto">
-            Current listings are checked and added by Clive through the workshop CMS.
+            Ask Clive about current pre-owned stock, the bike&apos;s condition, recent work and
+            test ride or collection arrangements in Umtentweni.
           </p>
         </motion.div>
 

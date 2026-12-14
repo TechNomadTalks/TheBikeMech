@@ -252,14 +252,14 @@ export default function HomePage() {
         
         <div className="container mx-auto text-center relative z-10">
           <motion.div
-            initial="hidden"
+            initial={false}
             animate="visible"
             variants={stagger}
             className="max-w-4xl mx-auto"
           >
             <motion.div variants={fadeInUp} className="mb-6">
               <Badge className="bg-[#22c55e]/20 text-[#22c55e] border-[#22c55e]/30 px-4 py-1">
-                Professional Bicycle Services
+                Bicycle repair, event support and used bikes
               </Badge>
             </motion.div>
             
@@ -302,15 +302,15 @@ export default function HomePage() {
             >
               <div className="flex items-center gap-2">
                 <Shield className="w-5 h-5 text-[#22c55e]" />
-                <span>Quality Guaranteed</span>
+                <span>Clear repair quotes</span>
               </div>
               <div className="flex items-center gap-2">
                 <Clock className="w-5 h-5 text-[#22c55e]" />
-                <span>Quick Turnaround</span>
+                <span>Collection by arrangement</span>
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="w-5 h-5 text-[#22c55e]" />
-                <span>Emergency Repairs</span>
+                <span>Urgent repairs discussed directly</span>
               </div>
             </motion.div>
           </motion.div>
@@ -319,6 +319,7 @@ export default function HomePage() {
         {/* Scroll indicator */}
         <button
           type="button"
+          aria-label="Scroll to workshop services"
           onClick={() => {
             const servicesSection = document.getElementById("services");
             if (servicesSection) {
@@ -342,6 +343,11 @@ export default function HomePage() {
             <Badge className="bg-[#22c55e]/20 text-[#22c55e] border-[#22c55e]/30 px-4 py-1">
               Workshop in Umtentweni
             </Badge>
+            <h2 className="mt-4 text-3xl font-bold text-white">Practical bicycle care, explained clearly</h2>
+            <p className="mx-auto mt-3 max-w-2xl text-zinc-400">
+              Bring the bike in or send a few photos and a description. We will confirm the likely
+              work, discuss parts, and agree on timing before repairs begin.
+            </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {[
@@ -362,6 +368,40 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="py-20 px-4 lg:px-8">
+        <div className="container mx-auto max-w-6xl">
+          <div className="mb-10 text-center">
+            <Badge className="mb-4 border-[#22c55e]/30 bg-[#22c55e]/20 px-4 py-1 text-[#22c55e]">
+              How the workshop helps
+            </Badge>
+            <h2 className="text-3xl md:text-4xl font-bold text-white">
+              From a noisy brake to an event-ready bike
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            {[
+              {
+                title: "Diagnose before replacing",
+                text: "We check the wear, adjustment and affected parts first, so you understand what needs attention and what can wait.",
+              },
+              {
+                title: "Road and mountain bikes",
+                text: "Repairs cover everyday commuter, road, mountain and e-bike setups, including tune-ups, gears, brakes, cables and punctures.",
+              },
+              {
+                title: "Support away from the workshop",
+                text: "Clive provides mobile mechanical support at cycling events, with arrangements made ahead of race week.",
+              },
+            ].map((item) => (
+              <Card key={item.title} className="glass-card p-6">
+                <h3 className="text-lg font-semibold text-white">{item.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-zinc-400">{item.text}</p>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Mobile Triangle Indicator */}
       <div className="lg:hidden relative">
         <div className="absolute left-1/2 -translate-x-1/2 -top-6">
@@ -373,17 +413,18 @@ export default function HomePage() {
       <section id="services" className="py-20 px-4 lg:px-8">
         <div className="container mx-auto">
           <motion.div
-            initial="hidden"
+            initial={false}
             whileInView="visible"
             viewport={{ once: true }}
             variants={stagger}
             className="text-center mb-12"
           >
             <motion.h2 variants={fadeInUp} className="text-3xl md:text-4xl font-bold text-white mb-4">
-              Our <span className="gradient-text">Services</span>
+              Repair <span className="gradient-text">Services</span>
             </motion.h2>
             <motion.p variants={fadeInUp} className="text-zinc-400 max-w-2xl mx-auto">
-              Professional bicycle repair and maintenance services at competitive prices
+              Tune-ups, full services, drivetrain work, brake adjustments, puncture repairs,
+              cables and custom builds from the Umtentweni workshop.
             </motion.p>
           </motion.div>
 
@@ -434,17 +475,17 @@ export default function HomePage() {
       <section className="py-20 px-4 lg:px-8 bg-white/[0.02]">
         <div className="container mx-auto">
           <motion.div
-            initial="hidden"
+            initial={false}
             whileInView="visible"
             viewport={{ once: true }}
             variants={stagger}
             className="text-center mb-12"
           >
             <motion.h2 variants={fadeInUp} className="text-3xl md:text-4xl font-bold text-white mb-4">
-              What Our <span className="gradient-text">Customers Say</span>
+              Notes from <span className="gradient-text">Local Riders</span>
             </motion.h2>
             <motion.p variants={fadeInUp} className="text-zinc-400 max-w-2xl mx-auto">
-              Don't just take our word for it - hear from our satisfied customers
+              Feedback from cyclists who have brought bikes to the workshop or asked for race support.
             </motion.p>
           </motion.div>
 
@@ -458,7 +499,7 @@ export default function HomePage() {
                     ))}
                   </div>
 
-                  <p className="text-zinc-300 text-xs md:text-sm mb-3 md:mb-4 leading-relaxed line-clamp-3 md:line-clamp-4">
+                  <p className="text-zinc-300 text-xs md:text-sm mb-3 md:mb-4 leading-relaxed">
                     "{testimonial.review}"
                   </p>
                   <div className="flex items-center gap-2 md:gap-3">
