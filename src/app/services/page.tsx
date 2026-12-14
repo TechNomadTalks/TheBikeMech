@@ -162,13 +162,13 @@ export default function ServicesPage() {
                     ))}
                   </ul>
 
-                  {(service as any).showPriceNote && (
+                  {service.showPriceNote && (
                     <p className="text-xs text-zinc-500 italic mb-4">
                       Prices exclude parts. Collection and delivery options available.
                     </p>
                   )}
 
-                  <Link href={`/contact?service=${service.id}`} className="block">
+                  <Link href={`/contact?service=${encodeURIComponent(service.name)}`} className="block">
                     <Button className="w-full btn-primary">
                       Book This Service
                     </Button>

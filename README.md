@@ -31,9 +31,20 @@ npm run start
 
 Copy `.env.example` to `.env` and configure:
 
+- `NEXT_PUBLIC_SITE_URL` - Canonical public site URL (defaults to `https://thebikemech.co.za`)
 - `NEXT_PUBLIC_SANITY_PROJECT_ID` - Sanity project ID
 - `NEXT_PUBLIC_SANITY_DATASET` - Sanity dataset (production/dev)
-- Sanity API tokens for write access
+- `SMTP_HOST` - SMTP server hostname
+- `SMTP_PORT` - SMTP port (`587` or `465`)
+- `SMTP_USER` - SMTP username
+- `SMTP_PASSWORD` - SMTP password
+- `SMTP_FROM` - Sender and booking notification address
+- Sanity API tokens for write access (Studio only)
+
+The contact API uses one shared Zod schema for browser and server validation. It rejects
+unknown origins, malformed submissions, honeypot submissions, and missing SMTP
+configuration with explicit HTTP responses. HTML email fields are escaped and plain-text
+alternatives are included.
 
 ## Features
 

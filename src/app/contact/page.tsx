@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import dynamic from "next/dynamic";
 import { 
@@ -31,6 +31,7 @@ import {
   ChevronDown
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { contactSchema, type ContactFormData } from "@/lib/validations/contact";
 
 const Calendar = dynamic(() => import("@/components/ui/calendar").then(mod => ({ default: mod.Calendar })), {
   ssr: false,
@@ -38,6 +39,7 @@ const Calendar = dynamic(() => import("@/components/ui/calendar").then(mod => ({
 });
 
 const services = [
+  "Bike Sales",
   "Basic Tune-Up",
   "Full Service",
   "Brake Adjustment",
@@ -51,13 +53,14 @@ const services = [
 ];
 
 export default function ContactPage() {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<ContactFormData>({
     name: "",
     email: "",
     phone: "",
     service: "",
     date: "",
     message: "",
+    website: "",
   });
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -65,19 +68,38 @@ export default function ContactPage() {
   const [isSuccess, setIsSuccess] = useState(false);
   const { toast } = useToast();
 
+  useEffect(() => {
+    const requestedService = new URLSearchParams(window.location.search).get("service");
+    if (!requestedService) return;
+    setFormData((current) => ({
+      ...current,
+      service: requestedService,
+    }));
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const parsed = contactSchema.safeParse(formData);
+    if (!parsed.success) {
+      toast({
+        title: "Check your details",
+        description: parsed.error.issues[0]?.message || "Please complete the required fields.",
+        variant: "destructive",
+      });
+      return;
+    }
     setIsSubmitting(true);
 
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(parsed.data),
       });
 
       if (!response.ok) {
-        throw new Error("Failed to send message");
+        const result = await response.json().catch(() => null);
+        throw new Error(result?.error || "Failed to send message");
       }
 
       setIsSuccess(true);
@@ -88,11 +110,12 @@ export default function ContactPage() {
         service: "",
         date: "",
         message: "",
+        website: "",
       });
-    } catch {
+    } catch (error) {
       toast({
         title: "Error",
-        description: "Failed to send message. Please try again.",
+        description: error instanceof Error ? error.message : "Failed to send message. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -162,6 +185,16 @@ export default function ContactPage() {
                     Book a Service
                   </h2>
                   <form onSubmit={handleSubmit} className="space-y-6">
+                    <input
+                      type="text"
+                      name="website"
+                      value={formData.website}
+                      onChange={(event) => setFormData({ ...formData, website: event.target.value })}
+                      tabIndex={-1}
+                      autoComplete="off"
+                      aria-hidden="true"
+                      className="hidden"
+                    />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="name" className="text-zinc-300">Full Name *</Label>
@@ -212,6 +245,11 @@ export default function ContactPage() {
                         <SelectValue placeholder="Select a service" />
                       </SelectTrigger>
                       <SelectContent className="bg-[#111] border-white/10">
+                        {formData.service && !services.includes(formData.service) ? (
+                          <SelectItem value={formData.service} className="text-white hover:bg-white/10">
+                            {formData.service}
+                          </SelectItem>
+                        ) : null}
                         {services.map((service) => (
                           <SelectItem key={service} value={service} className="text-white hover:bg-white/10">
                             {service}
@@ -254,9 +292,10 @@ export default function ContactPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="message" className="text-zinc-300">Additional Information</Label>
+                  <Label htmlFor="message" className="text-zinc-300">Additional Information *</Label>
                   <Textarea
                     id="message"
+                    required
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     placeholder="Tell us more about your bike and any specific issues..."
