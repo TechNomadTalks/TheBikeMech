@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import dynamic from "next/dynamic";
 import { 
   Badge } from "@/components/ui/badge";
@@ -131,11 +130,7 @@ export default function ContactPage() {
     <div className="py-12 px-4 lg:px-8">
       <div className="container mx-auto">
         {/* Header */}
-        <motion.div
-          initial={false}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-12"
-        >
+        <div className="text-center mb-12">
           <Badge className="bg-[#22c55e]/20 text-[#22c55e] border-[#22c55e]/30 px-4 py-1 mb-4">
             Get in Touch
           </Badge>
@@ -146,26 +141,17 @@ export default function ContactPage() {
             Tell Clive what needs attention and when you would like to bring the bike in.
             You can also call or WhatsApp the workshop directly.
           </p>
-        </motion.div>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Contact Form */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="lg:col-span-2"
-          >
+          <div className="lg:col-span-2">
             <Card className="glass-card p-6 md:p-8">
               {isSuccess ? (
                 <div className="text-center py-12">
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    className="w-20 h-20 bg-gradient-to-br from-[#22c55e] to-[#06b6d4] rounded-full flex items-center justify-center mx-auto mb-6"
-                  >
+                  <div className="w-20 h-20 bg-gradient-to-br from-[#22c55e] to-[#06b6d4] rounded-full flex items-center justify-center mx-auto mb-6">
                     <CheckCircle2 className="w-10 h-10 text-black" />
-                  </motion.div>
+                  </div>
                   <h2 className="text-2xl font-bold text-white mb-3">Booking request sent</h2>
                   <p className="text-zinc-400 mb-8 max-w-sm mx-auto">
                     Thank you for reaching out. We'll get back to you as soon as possible.
@@ -322,15 +308,10 @@ export default function ContactPage() {
                 </>
               )}
             </Card>
-          </motion.div>
+          </div>
 
           {/* Contact Info & Hours */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="space-y-6"
-          >
+          <div className="space-y-6">
             {/* Quick Contact */}
             <Card className="glass-card p-6">
               <h2 className="text-xl font-semibold text-white mb-6">Quick Contact</h2>
@@ -422,7 +403,7 @@ export default function ContactPage() {
                 />
               </div>
             </Card>
-          </motion.div>
+          </div>
         </div>
       </div>
     </div>

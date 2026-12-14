@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import {
   Accordion,
   AccordionContent,
@@ -94,11 +93,7 @@ export default function FAQPage() {
     <div className="py-12 px-4 lg:px-8">
       <div className="container mx-auto max-w-4xl">
         {/* Header */}
-        <motion.div
-          initial={false}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-12"
-        >
+        <div className="text-center mb-12">
           <Badge className="bg-[#22c55e]/20 text-[#22c55e] border-[#22c55e]/30 px-4 py-1 mb-4">
             Help Center
           </Badge>
@@ -109,16 +104,13 @@ export default function FAQPage() {
             Find answers about workshop services, booking, collection, trade-ins and repair support.
             If your question is specific to your bike, call or WhatsApp The Bike Mech directly.
           </p>
-        </motion.div>
+        </div>
 
         {/* FAQ Sections */}
         <div className="space-y-8">
           {faqCategories.map((category, categoryIndex) => (
-            <motion.div
+            <div
               key={category.category}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: categoryIndex * 0.1 }}
             >
               <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                 <HelpCircle className="w-5 h-5 text-[#22c55e]" />
@@ -142,17 +134,12 @@ export default function FAQPage() {
                   ))}
                 </Accordion>
               </Card>
-            </motion.div>
+            </div>
           ))}
         </div>
 
         {/* Still have questions */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.5 }}
-          className="glass-card p-8 mt-12 text-center"
-        >
+        <div className="glass-card p-8 mt-12 text-center">
           <MessageCircle className="w-12 h-12 text-[#22c55e] mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-white mb-4">
             Still Have Questions?
@@ -173,7 +160,7 @@ export default function FAQPage() {
               </Button>
             </a>
           </div>
-        </motion.div>
+        </div>
       </div>
     </div>
   );

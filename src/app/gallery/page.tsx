@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { 
   X, 
   ChevronLeft, 
@@ -67,11 +66,7 @@ export default function GalleryPage() {
     <div className="py-12 px-4 lg:px-8">
       <div className="container mx-auto">
         {/* Header */}
-        <motion.div
-          initial={false}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-12"
-        >
+        <div className="text-center mb-12">
           <Badge className="bg-[#22c55e]/20 text-[#22c55e] border-[#22c55e]/30 px-4 py-1 mb-4">
             Our Work
           </Badge>
@@ -82,15 +77,10 @@ export default function GalleryPage() {
             Browse through our collection of repair work, custom builds, and shop events. 
             See the quality of our workmanship firsthand.
           </p>
-        </motion.div>
+        </div>
 
         {/* Category Filter */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2 }}
-          className="mb-8"
-        >
+        <div className="mb-8">
           <div className="flex items-center gap-2 mb-4">
             <Filter className="w-5 h-5 text-[#22c55e]" />
             <span className="text-white font-medium">Filter by Category</span>
@@ -108,14 +98,14 @@ export default function GalleryPage() {
               </Button>
             ))}
           </div>
-        </motion.div>
+        </div>
 
         {/* Gallery Grid */}
         {loading ? (
           <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
               <Card key={i} className="glass-card overflow-hidden">
-                <div className="aspect-square animate-pulse bg-white/5"></div>
+                <div className="aspect-square bg-white/5"></div>
                 <div className="p-3">
                   <div className="h-4 bg-white/10 rounded w-3/4"></div>
                 </div>
@@ -137,20 +127,9 @@ export default function GalleryPage() {
             <p className="text-zinc-400 mt-2">Workshop photos will appear here when added.</p>
           </div>
         ) : (
-          <motion.div 
-            layout
-            className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4"
-          >
-            <AnimatePresence mode="popLayout">
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4">
               {filteredImages.map((image, index) => (
-                <motion.div
-                  key={image._id}
-                  layout
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  transition={{ duration: 0.3 }}
-                >
+                <div key={image._id}>
                   <Card className="glass-card glass-card-hover overflow-hidden group">
                     <button
                       type="button"
@@ -182,10 +161,9 @@ export default function GalleryPage() {
                     </div>
                     </button>
                   </Card>
-                </motion.div>
+                </div>
               ))}
-            </AnimatePresence>
-          </motion.div>
+          </div>
         )}
 
         {/* Lightbox */}

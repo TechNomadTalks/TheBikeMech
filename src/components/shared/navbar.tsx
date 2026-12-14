@@ -43,7 +43,7 @@ export function Navbar() {
   return (
     <header
       className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
+        "fixed top-0 left-0 right-0 z-50 transition-colors duration-200",
         scrolled || isOpen
           ? "bg-[#0a0a0a]/95 backdrop-blur-lg border-b border-white/10"
           : "bg-transparent"
@@ -67,7 +67,7 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "px-4 py-2 text-sm font-medium rounded-lg transition-all hover-underline",
+                  "px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-180 hover-underline",
                   pathname === link.href
                     ? "text-[#22c55e]"
                     : "text-zinc-400 hover:text-white"
@@ -106,7 +106,7 @@ export function Navbar() {
         {/* Mobile Navigation */}
         <div
           className={cn(
-            "lg:hidden overflow-hidden transition-all duration-300",
+            "lg:hidden overflow-hidden transition-[max-height] duration-200 ease-out",
             isOpen ? "max-h-[700px]" : "max-h-0"
           )}
         >
@@ -116,7 +116,7 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "px-4 py-3 text-base font-medium rounded-lg transition-all",
+                  "px-4 py-3 text-base font-medium rounded-lg transition-colors duration-180",
                   pathname === link.href
                     ? "text-[#22c55e] bg-[#22c55e]/10"
                     : "text-white hover:text-[#22c55e] hover:bg-white/10"

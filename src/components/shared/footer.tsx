@@ -40,7 +40,7 @@ export function Footer() {
                 href="https://www.facebook.com/p/The-Bike-Mech_SC-100090659737389/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-zinc-400 hover:text-[#22c55e] hover:bg-white/10 transition-all"
+                className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-zinc-400 hover:text-[#22c55e] hover:bg-white/10 transition-colors duration-180"
                 aria-label="Facebook"
               >
                 <Facebook className="w-5 h-5" />
@@ -49,7 +49,7 @@ export function Footer() {
                 href="https://instagram.com/thebikemech"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-zinc-400 hover:text-[#22c55e] hover:bg-white/10 transition-all"
+                className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-zinc-400 hover:text-[#22c55e] hover:bg-white/10 transition-colors duration-180"
                 aria-label="Instagram"
               >
                 <Instagram className="w-5 h-5" />

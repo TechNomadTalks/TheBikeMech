@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { 
   ChevronLeft, 
   ChevronRight, 
@@ -179,20 +178,6 @@ const testimonials = [
   },
 ];
 
-// Animation variants
-const fadeInUp = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0 },
-};
-
-const stagger = {
-  visible: {
-    transition: {
-      staggerChildren: 0.1,
-    },
-  },
-};
-
 export default function HomePage() {
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
 
@@ -251,38 +236,24 @@ export default function HomePage() {
         </div>
         
         <div className="container mx-auto text-center relative z-10">
-          <motion.div
-            initial={false}
-            animate="visible"
-            variants={stagger}
-            className="max-w-4xl mx-auto"
-          >
-            <motion.div variants={fadeInUp} className="mb-6">
+          <div className="max-w-4xl mx-auto">
+            <div className="mb-6">
               <Badge className="bg-[#22c55e]/20 text-[#22c55e] border-[#22c55e]/30 px-4 py-1">
                 Bicycle repair, event support and used bikes
               </Badge>
-            </motion.div>
+            </div>
             
-            <motion.h1
-              variants={fadeInUp}
-              className="text-4xl md:text-5xl lg:text-7xl font-bold mb-6"
-            >
+            <h1 className="text-4xl md:text-5xl lg:text-7xl font-bold mb-6">
               <span className="text-white">Bike repairs in </span>
               <span className="gradient-text">Umtentweni</span>
-            </motion.h1>
+            </h1>
             
-            <motion.p
-              variants={fadeInUp}
-              className="text-lg md:text-xl text-zinc-400 mb-8 max-w-2xl mx-auto"
-            >
+            <p className="text-lg md:text-xl text-zinc-400 mb-8 max-w-2xl mx-auto">
               Clive services road, mountain, and e-bikes at the South Coast workshop,
               from tune-ups and brake repairs to race-week support.
-            </motion.p>
+            </p>
             
-            <motion.div
-              variants={fadeInUp}
-              className="flex flex-col sm:flex-row items-center justify-center gap-4"
-            >
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link href="/contact">
                 <Button size="lg" className="btn-primary px-8">
                   Book a Service
@@ -294,12 +265,9 @@ export default function HomePage() {
                   View Services
                 </Button>
               </Link>
-            </motion.div>
+            </div>
 
-            <motion.div
-              variants={fadeInUp}
-              className="mt-12 flex flex-wrap items-center justify-center gap-4 md:gap-8 text-sm text-zinc-500 px-4"
-            >
+            <div className="mt-12 flex flex-wrap items-center justify-center gap-4 md:gap-8 text-sm text-zinc-500 px-4">
               <div className="flex items-center gap-2">
                 <Shield className="w-5 h-5 text-[#22c55e]" />
                 <span>Clear repair quotes</span>
@@ -312,8 +280,8 @@ export default function HomePage() {
                 <Phone className="w-5 h-5 text-[#22c55e]" />
                 <span>Urgent repairs discussed directly</span>
               </div>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         </div>
 
         {/* Scroll indicator */}
@@ -328,12 +296,7 @@ export default function HomePage() {
           }}
           className="absolute bottom-8 left-1/2 -translate-x-1/2 cursor-pointer"
         >
-          <motion.div
-            animate={{ y: [0, 10, 0] }}
-            transition={{ duration: 2, repeat: Infinity }}
-          >
-            <ArrowDown className="w-8 h-8 text-[#22c55e]" />
-          </motion.div>
+          <ArrowDown className="w-8 h-8 text-[#22c55e]" />
         </button>
       </section>
 
@@ -412,33 +375,21 @@ export default function HomePage() {
       {/* Services Preview Section */}
       <section id="services" className="py-20 px-4 lg:px-8">
         <div className="container mx-auto">
-          <motion.div
-            initial={false}
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={stagger}
-            className="text-center mb-12"
-          >
-            <motion.h2 variants={fadeInUp} className="text-3xl md:text-4xl font-bold text-white mb-4">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
               Repair <span className="gradient-text">Services</span>
-            </motion.h2>
-            <motion.p variants={fadeInUp} className="text-zinc-400 max-w-2xl mx-auto">
+            </h2>
+            <p className="text-zinc-400 max-w-2xl mx-auto">
               Tune-ups, full services, drivetrain work, brake adjustments, puncture repairs,
               cables and custom builds from the Umtentweni workshop.
-            </motion.p>
-          </motion.div>
+            </p>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {services.slice(0, 3).map((service, index) => {
+            {services.slice(0, 3).map((service) => {
               const Icon = service.icon;
               return (
-                <motion.div
-                  key={service.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                >
+                <div key={service.id}>
                   <Card className="glass-card glass-card-hover p-6 h-full">
                     <div className="flex items-start gap-4">
                       <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#22c55e]/20 to-[#06b6d4]/20 flex items-center justify-center flex-shrink-0">
@@ -450,44 +401,33 @@ export default function HomePage() {
                       </div>
                     </div>
                   </Card>
-                </motion.div>
+                </div>
               );
             })}
           </div>
 
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            className="text-center mt-10"
-          >
+          <div className="text-center mt-10">
             <Link href="/services">
               <Button size="lg" variant="outline" className="btn-secondary px-8">
                 View All Services
                 <ArrowRight className="ml-2 w-4 h-4" />
               </Button>
             </Link>
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* Testimonials Section */}
       <section className="py-20 px-4 lg:px-8 bg-white/[0.02]">
         <div className="container mx-auto">
-          <motion.div
-            initial={false}
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={stagger}
-            className="text-center mb-12"
-          >
-            <motion.h2 variants={fadeInUp} className="text-3xl md:text-4xl font-bold text-white mb-4">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
               Notes from <span className="gradient-text">Local Riders</span>
-            </motion.h2>
-            <motion.p variants={fadeInUp} className="text-zinc-400 max-w-2xl mx-auto">
+            </h2>
+            <p className="text-zinc-400 max-w-2xl mx-auto">
               Feedback from cyclists who have brought bikes to the workshop or asked for race support.
-            </motion.p>
-          </motion.div>
+            </p>
+          </div>
 
           <div className="max-w-5xl mx-auto">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
@@ -539,7 +479,7 @@ export default function HomePage() {
                 <button
                   key={index}
                   onClick={() => setCurrentTestimonial(index * step)}
-                  className={`w-2 h-2 rounded-full transition-all ${
+                  className={`w-2 h-2 rounded-full transition-[width,background-color] duration-180 ${
                     index === currentDot
                       ? "bg-[#22c55e] w-6"
                       : "bg-white/20 hover:bg-white/40"
@@ -555,12 +495,7 @@ export default function HomePage() {
       {/* CTA Section */}
       <section className="py-20 px-4 lg:px-8">
         <div className="container mx-auto">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            className="glass-card p-8 md:p-12 text-center relative overflow-hidden"
-          >
+          <div className="glass-card p-8 md:p-12 text-center relative overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-r from-[#22c55e]/10 to-[#06b6d4]/10" />
             <div className="relative z-10">
               <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
@@ -585,7 +520,7 @@ export default function HomePage() {
                 </a>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
     </div>

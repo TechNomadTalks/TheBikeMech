@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { ArrowRight, Bike, ExternalLink, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -38,11 +37,7 @@ export default function SalesPage() {
   return (
     <div className="py-12 px-4 lg:px-8">
       <div className="container mx-auto">
-        <motion.div
-          initial={false}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-12"
-        >
+        <div className="text-center mb-12">
           <Badge className="bg-[#22c55e]/20 text-[#22c55e] border-[#22c55e]/30 px-4 py-1 mb-4">
             Used Bikes
           </Badge>
@@ -53,16 +48,16 @@ export default function SalesPage() {
             Ask Clive about current pre-owned stock, the bike&apos;s condition, recent work and
             test ride or collection arrangements in Umtentweni.
           </p>
-        </motion.div>
+        </div>
 
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3].map((item) => (
               <Card key={item} className="glass-card overflow-hidden" aria-busy="true">
-                <div className="aspect-[4/3] animate-pulse bg-white/5" />
+                <div className="aspect-[4/3] bg-white/5" />
                 <div className="p-5 space-y-3">
-                  <div className="h-5 animate-pulse rounded bg-white/10" />
-                  <div className="h-4 w-1/3 animate-pulse rounded bg-white/10" />
+                  <div className="h-5 rounded bg-white/10" />
+                  <div className="h-4 w-1/3 rounded bg-white/10" />
                 </div>
               </Card>
             ))}

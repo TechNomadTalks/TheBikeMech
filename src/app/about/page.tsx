@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { 
   Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -72,11 +71,7 @@ export default function AboutPage() {
     <div className="py-12 px-4 lg:px-8">
       <div className="container mx-auto">
         {/* Header */}
-        <motion.div
-          initial={false}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-16"
-        >
+        <div className="text-center mb-16">
           <Badge className="bg-[#22c55e]/20 text-[#22c55e] border-[#22c55e]/30 px-4 py-1 mb-4">
             About Us
           </Badge>
@@ -87,15 +82,10 @@ export default function AboutPage() {
             From a passion project to the South Coast's trusted bicycle repair service, 
             we're dedicated to keeping cyclists on the road.
           </p>
-        </motion.div>
+        </div>
 
         {/* Story Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16"
-        >
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
           <div className="space-y-6">
             <h2 className="text-2xl font-bold text-white">Our Story</h2>
             <p className="text-zinc-400 leading-relaxed">
@@ -121,15 +111,10 @@ export default function AboutPage() {
               className="w-full h-full object-cover"
             />
           </div>
-        </motion.div>
+        </div>
 
         {/* Mission Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="glass-card p-8 mb-16"
-        >
+        <div className="glass-card p-8 mb-16">
           <div className="flex flex-col lg:flex-row items-center gap-8">
             <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#22c55e]/20 to-[#06b6d4]/20 flex items-center justify-center flex-shrink-0">
               <Target className="w-10 h-10 text-[#22c55e]" />
@@ -144,15 +129,10 @@ export default function AboutPage() {
               </p>
             </div>
           </div>
-        </motion.div>
+        </div>
 
         {/* Values Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="mb-16"
-        >
+        <div className="mb-16">
           <h2 className="text-2xl font-bold text-white mb-8 text-center">Our Values</h2>
           <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
             {values.map((value, index) => {
@@ -168,15 +148,10 @@ export default function AboutPage() {
               );
             })}
           </div>
-        </motion.div>
+        </div>
 
         {/* Team Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="mb-16"
-        >
+        <div className="mb-16">
           <h2 className="text-2xl font-bold text-white mb-8 text-center">Meet the Team</h2>
           <div className={`grid grid-cols-1 ${team.length === 1 ? 'md:justify-center md:grid-cols-1' : 'md:grid-cols-3'} gap-6`}>
             {team.map((member, index) => (
@@ -199,15 +174,10 @@ export default function AboutPage() {
               </Card>
             ))}
           </div>
-        </motion.div>
+        </div>
 
         {/* Service Area */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          className="glass-card p-8"
-        >
+        <div className="glass-card p-8">
           <div className="flex items-center justify-center gap-2 mb-6">
             <MapPin className="w-6 h-6 text-[#22c55e]" />
             <h2 className="text-2xl font-bold text-white">Service Area</h2>
@@ -223,7 +193,7 @@ export default function AboutPage() {
               </Badge>
             ))}
           </div>
-        </motion.div>
+        </div>
       </div>
     </div>
   );

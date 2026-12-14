@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
 import Link from "next/link";
 import { 
   Settings, 
@@ -23,19 +22,6 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   wrench: Wrench,
   cog: Cog,
   bike: Bike,
-};
-
-const fadeInUp = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0 },
-};
-
-const stagger = {
-  visible: {
-    transition: {
-      staggerChildren: 0.1,
-    },
-  },
 };
 
 const fallbackServices: SanityService[] = [
@@ -111,31 +97,20 @@ export default function ServicesPage() {
     <div className="py-12 px-4 lg:px-8">
       <div className="container mx-auto max-w-7xl">
         {/* Header */}
-        <motion.div
-          initial={false}
-          animate="visible"
-          variants={stagger}
-          className="text-center mb-12"
-        >
-          <motion.div variants={fadeInUp} className="mb-4">
+        <div className="text-center mb-12">
+          <div className="mb-4">
             <Badge className="bg-[#22c55e]/20 text-[#22c55e] border-[#22c55e]/30 px-4 py-1">
               Professional Services
             </Badge>
-          </motion.div>
-          <motion.h1
-            variants={fadeInUp}
-            className="text-4xl md:text-5xl font-bold text-white mb-4"
-          >
+          </div>
+          <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
             Our <span className="gradient-text">Services</span>
-          </motion.h1>
-          <motion.p
-            variants={fadeInUp}
-            className="text-zinc-400 max-w-2xl mx-auto"
-          >
+          </h1>
+          <p className="text-zinc-400 max-w-2xl mx-auto">
             Repair road, mountain and e-bikes at the Umtentweni workshop. Ask for a tune-up,
             a full service, brake or gear work, puncture repairs, cables, parts fitting or a custom build.
-          </motion.p>
-        </motion.div>
+          </p>
+        </div>
 
         {/* Filter Section */}
         <div className="flex flex-wrap items-center justify-center gap-3 mb-8">
@@ -169,7 +144,7 @@ export default function ServicesPage() {
           <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <Card key={i} className="glass-card p-4 md:p-6 h-full">
-                <div className="animate-pulse">
+                <div>
                   <div className="w-14 h-14 rounded-xl bg-white/10 mb-4"></div>
                   <div className="h-6 bg-white/10 rounded mb-2"></div>
                   <div className="h-4 bg-white/10 rounded w-1/2 mb-4"></div>
@@ -181,15 +156,12 @@ export default function ServicesPage() {
           </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-8 md:mb-12">
-            {displayedServices.map((service, index) => {
+            {displayedServices.map((service) => {
               const Icon = iconMap[service.icon || 'settings'] || Settings;
               return (
-              <motion.div
+              <div
                 key={service._id}
                 id={service._id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
               >
                 <Card className={`glass-card glass-card-hover p-6 h-full relative ${service.popular ? 'ring-2 ring-[#22c55e]/50' : ''}`}>
                   {service.popular && (
@@ -230,19 +202,14 @@ export default function ServicesPage() {
                     </Button>
                   </Link>
                 </Card>
-              </motion.div>
+              </div>
             );
           })}
         </div>
         )}
 
         {/* CTA Section */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.5 }}
-          className="glass-card p-8 text-center"
-        >
+        <div className="glass-card p-8 text-center">
           <h2 className="text-2xl md:text-3xl font-bold text-white mb-4">
             Need Something Not Listed?
           </h2>
@@ -263,7 +230,7 @@ export default function ServicesPage() {
               </Button>
             </a>
           </div>
-        </motion.div>
+        </div>
       </div>
     </div>
   );

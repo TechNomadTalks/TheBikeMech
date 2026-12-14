@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
+import { MotionConfig } from "framer-motion";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { Navbar } from "@/components/shared/navbar";
 import { Footer } from "@/components/shared/footer";
 import { WhatsAppButton } from "@/components/shared/whatsapp-button";
 import { BackToTopButton } from "@/components/shared/back-to-top";
-import { GradientOrbs } from "@/components/shared/gradient-orbs";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://thebikemech.co.za";
 
@@ -54,15 +54,19 @@ export default function RootLayout({
       <body
         className="font-sans antialiased bg-background text-foreground min-h-screen flex flex-col"
       >
-        <GradientOrbs />
-        <Navbar />
-        <main className="flex-1 relative z-10 pt-16 lg:pt-20">
-          {children}
-        </main>
-        <Footer />
-        <BackToTopButton />
-        <WhatsAppButton />
-        <Toaster />
+        <MotionConfig
+          reducedMotion="user"
+          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <Navbar />
+          <main className="flex-1 relative z-10 pt-16 lg:pt-20">
+            {children}
+          </main>
+          <Footer />
+          <BackToTopButton />
+          <WhatsAppButton />
+          <Toaster />
+        </MotionConfig>
       </body>
     </html>
   );
