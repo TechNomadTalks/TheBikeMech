@@ -3,7 +3,8 @@ import service from './service'
 import galleryImage from './galleryImage'
 import event from './event'
 import siteSettings from './siteSettings'
+import bikeListing from './bikeListing'
 
 export const schema: { types: SchemaTypeDefinition[] } = {
-  types: [service, galleryImage, event, siteSettings],
+  types: [service, galleryImage, event, siteSettings, bikeListing],
 }

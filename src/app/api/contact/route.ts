@@ -1,24 +1,45 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { ZodError } from "zod";
+import { contactSchema } from "@/lib/validations/contact";
 
-const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
 const RATE_LIMIT = 5;
 const RATE_WINDOW_MS = 60 * 1000;
+const RATE_LIMIT_MAX_ENTRIES = 5000;
+const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;",
+    };
+    return entities[character];
+  });
+}
 
 function checkRateLimit(ip: string): boolean {
   const now = Date.now();
+  for (const [key, record] of rateLimitMap) {
+    if (now > record.resetTime) rateLimitMap.delete(key);
+  }
+
   const record = rateLimitMap.get(ip);
-  
-  if (!record || now > record.resetTime) {
+  if (!record) {
     rateLimitMap.set(ip, { count: 1, resetTime: now + RATE_WINDOW_MS });
-    return true;
-  }
-  
-  if (record.count >= RATE_LIMIT) {
+  } else if (record.count >= RATE_LIMIT) {
     return false;
+  } else {
+    record.count++;
   }
-  
-  record.count++;
+
+  if (rateLimitMap.size > RATE_LIMIT_MAX_ENTRIES) {
+    const oldestKey = rateLimitMap.keys().next().value;
+    if (oldestKey) rateLimitMap.delete(oldestKey);
+  }
   return true;
 }
 
@@ -28,23 +49,40 @@ function getClientIP(request: Request): string {
   return request.headers.get("x-real-ip") || "unknown";
 }
 
+function isAllowedOrigin(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  const referer = request.headers.get("referer");
+  const source = origin || (referer ? new URL(referer).origin : "");
+
+  if (!source) return false;
+
+  const allowed = new Set([
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "https://thebikemech.co.za",
+    "https://www.thebikemech.co.za",
+  ]);
+  if (process.env.NEXT_PUBLIC_SITE_URL) {
+    try {
+      allowed.add(new URL(process.env.NEXT_PUBLIC_SITE_URL).origin);
+    } catch {
+      // Ignore a malformed optional deployment value.
+    }
+  }
+  return allowed.has(source);
+}
+
 const emailStyles = `
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #fafafa; background: #0a0a0a; }
-    .container { max-width: 600px; margin: 0 auto; }
-    .header { background: linear-gradient(135deg, #0a0a0a 0%, #111 100%); padding: 40px 30px; text-align: center; border-bottom: 3px solid #22c55e; }
-    .header h1 { color: #22c55e; margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
-    .content { background: linear-gradient(180deg, #111 0%, #0a0a0a 100%); padding: 40px 30px; }
+    body { font-family: Arial, sans-serif; line-height: 1.6; color: #27272a; background: #f4f4f5; margin: 0; }
+    .container { max-width: 600px; margin: 24px auto; background: #ffffff; border: 1px solid #e4e4e7; }
+    .header { padding: 24px 30px; border-bottom: 3px solid #16a34a; }
+    .header h1 { color: #166534; margin: 12px 0 0; font-size: 24px; }
+    .content { padding: 30px; }
     .detail { margin-bottom: 16px; }
-    .label { color: #22c55e; font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
-    .value { color: #fafafa; font-size: 16px; }
-    .footer { background: #0a0a0a; padding: 30px; text-align: center; border-top: 1px solid #222; }
-    .footer p { color: #71717a; font-size: 13px; }
-    .highlight { background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%); border: 1px solid rgba(34, 197, 94, 0.3); border-radius: 12px; padding: 24px; margin: 24px 0; }
-    .button { display: inline-block; background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); color: #0a0a0a; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; margin-top: 16px; }
-    .logo { font-size: 24px; font-weight: 700; }
-    .logo span { color: #22c55e; }
+    .label { color: #52525b; font-weight: 700; font-size: 12px; text-transform: uppercase; }
+    .value { color: #18181b; font-size: 15px; white-space: pre-wrap; }
+    .footer { background: #fafafa; padding: 20px 30px; border-top: 1px solid #e4e4e7; color: #71717a; font-size: 13px; }
   </style>
 `;
 
@@ -54,46 +92,19 @@ const ownerEmailTemplate = (name: string, email: string, phone: string, service:
 <head>${emailStyles}</head>
 <body>
   <div class="container">
-    <div class="header">
-      <div class="logo"><span style="color: white;">The Bike</span> <span>Mech</span></div>
-      <h1 style="margin-top: 16px;">New Booking Request</h1>
-    </div>
+    <div class="header"><h1>New booking request</h1></div>
     <div class="content">
-      <div class="highlight">
-        <div class="detail">
-          <div class="label">Customer Name</div>
-          <div class="value">${name}</div>
-        </div>
-        <div class="detail">
-          <div class="label">Email</div>
-          <div class="value">${email}</div>
-        </div>
-        <div class="detail">
-          <div class="label">Phone</div>
-          <div class="value">${phone}</div>
-        </div>
-        <div class="detail">
-          <div class="label">Service</div>
-          <div class="value">${service || "Not specified"}</div>
-        </div>
-        <div class="detail">
-          <div class="label">Preferred Date</div>
-          <div class="value">${date || "To be confirmed"}</div>
-        </div>
-      </div>
-      <div class="detail">
-        <div class="label">Message</div>
-        <div class="value">${message}</div>
-      </div>
+      <div class="detail"><div class="label">Customer name</div><div class="value">${escapeHtml(name)}</div></div>
+      <div class="detail"><div class="label">Email</div><div class="value">${escapeHtml(email)}</div></div>
+      <div class="detail"><div class="label">Phone</div><div class="value">${escapeHtml(phone)}</div></div>
+      <div class="detail"><div class="label">Service</div><div class="value">${escapeHtml(service)}</div></div>
+      <div class="detail"><div class="label">Preferred date</div><div class="value">${escapeHtml(date || "To be confirmed")}</div></div>
+      <div class="detail"><div class="label">Message</div><div class="value">${escapeHtml(message)}</div></div>
     </div>
-    <div class="footer">
-      <p>The Bike Mech - Professional Bicycle Repair Services</p>
-      <p>67A Old St Faiths Road, Umtentweni, KwaZulu-Natal</p>
-    </div>
+    <div class="footer">The Bike Mech<br>67A Old St Faiths Road, Umtentweni, KwaZulu-Natal</div>
   </div>
 </body>
-</html>
-`;
+</html>`;
 
 const customerEmailTemplate = (name: string, service: string, date: string) => `
 <!DOCTYPE html>
@@ -101,106 +112,118 @@ const customerEmailTemplate = (name: string, service: string, date: string) => `
 <head>${emailStyles}</head>
 <body>
   <div class="container">
-    <div class="header">
-      <div class="logo"><span style="color: white;">The Bike</span> <span>Mech</span></div>
-      <h1 style="margin-top: 16px;">Booking Confirmed</h1>
-    </div>
+    <div class="header"><h1>The Bike Mech booking request received</h1></div>
     <div class="content">
-      <p style="font-size: 16px; color: #fafafa; margin-bottom: 8px;">Hi ${name},</p>
-      <p style="color: #a1a1aa; margin-bottom: 24px;">Thank you for booking with The Bike Mech!</p>
-      <div class="highlight">
-        <div class="detail">
-          <div class="label">Service</div>
-          <div class="value">${service}</div>
-        </div>
-        <div class="detail">
-          <div class="label">Preferred Date</div>
-          <div class="value">${date || "To be confirmed"}</div>
-        </div>
-      </div>
-      <p style="color: #a1a1aa; margin-top: 24px;">We will get back to you within <strong style="color: #22c55e;">24 hours</strong> to confirm your booking.</p>
-      <p style="color: #a1a1aa; margin-top: 16px;">If urgent, contact us directly:</p>
-      <p style="color: #22c55e; font-weight: 600; font-size: 18px; margin-top: 8px;">062 323 5295</p>
+      <p>Hi ${escapeHtml(name)},</p>
+      <p>Thanks for sending your booking request.</p>
+      <div class="detail"><div class="label">Service</div><div class="value">${escapeHtml(service)}</div></div>
+      <div class="detail"><div class="label">Preferred date</div><div class="value">${escapeHtml(date || "To be confirmed")}</div></div>
+      <p>Clive will confirm availability and the next step within 24 hours.</p>
+      <p>For urgent work, call or WhatsApp 062 323 5295.</p>
     </div>
-    <div class="footer">
-      <p><strong>The Bike Mech</strong></p>
-      <p>Professional Bicycle Repair Services</p>
-      <p>67A Old St Faiths Road, Umtentweni, Hibiscus Coast, KwaZulu-Natal</p>
-    </div>
+    <div class="footer">The Bike Mech, Umtentweni, KwaZulu-Natal</div>
   </div>
 </body>
-</html>
-`;
+</html>`;
 
 export async function POST(request: Request) {
+  if (!isAllowedOrigin(request)) {
+    return NextResponse.json({ error: "Request origin is not allowed" }, { status: 403 });
+  }
+
+  const clientIP = getClientIP(request);
+  if (!checkRateLimit(clientIP)) {
+    return NextResponse.json(
+      { error: "Too many requests. Please try again later." },
+      { status: 429 },
+    );
+  }
+
+  let body: unknown;
   try {
-    const clientIP = getClientIP(request);
-    if (!checkRateLimit(clientIP)) {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Malformed JSON" }, { status: 400 });
+  }
+
+  let data;
+  try {
+    data = contactSchema.parse(body);
+  } catch (error) {
+    if (error instanceof ZodError) {
       return NextResponse.json(
-        { error: "Too many requests. Please try again later." },
-        { status: 429 }
+        { error: "Invalid booking details", issues: error.issues.map((issue) => issue.message) },
+        { status: 400 },
       );
     }
+    throw error;
+  }
 
-    const body = await request.json();
-    const { name, email, phone, service, date, message } = body;
+  if (data.website) {
+    return NextResponse.json({ error: "Invalid submission" }, { status: 400 });
+  }
 
-    if (!name || !email || !message) {
-      return NextResponse.json(
-        { error: "Name, email, and message are required" },
-        { status: 400 }
-      );
-    }
+  const smtpHost = process.env.SMTP_HOST;
+  const smtpPort = process.env.SMTP_PORT;
+  const smtpUser = process.env.SMTP_USER;
+  const smtpPassword = process.env.SMTP_PASSWORD;
+  const smtpFrom = process.env.SMTP_FROM;
+  if (!smtpHost || !smtpPort || !smtpUser || !smtpPassword || !smtpFrom) {
+    console.error("Contact API: missing SMTP configuration");
+    return NextResponse.json(
+      { error: "Email service is temporarily unavailable" },
+      { status: 503 },
+    );
+  }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return NextResponse.json(
-        { error: "Invalid email address" },
-        { status: 400 }
-      );
-    }
-
-    if (message.length > 5000) {
-      return NextResponse.json(
-        { error: "Message too long" },
-        { status: 400 }
-      );
-    }
-
-    const sanitizedName = name.slice(0, 100);
-    const sanitizedMessage = message.slice(0, 5000);
-
+  try {
     const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: parseInt(process.env.SMTP_PORT || "587"),
-      secure: process.env.SMTP_PORT === "465",
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASSWORD,
-      },
+      host: smtpHost,
+      port: Number.parseInt(smtpPort, 10),
+      secure: smtpPort === "465",
+      auth: { user: smtpUser, pass: smtpPassword },
+    });
+
+    const plainOwnerBody = [
+      "New booking request",
+      `Name: ${data.name}`,
+      `Email: ${data.email}`,
+      `Phone: ${data.phone}`,
+      `Service: ${data.service}`,
+      `Preferred date: ${data.date || "To be confirmed"}`,
+      `Message: ${data.message}`,
+    ].join("\n");
+
+    await transporter.sendMail({
+      from: smtpFrom,
+      to: smtpFrom,
+      replyTo: data.email,
+      subject: `New Booking - ${data.name} - ${data.service}`,
+      text: plainOwnerBody,
+      html: ownerEmailTemplate(data.name, data.email, data.phone, data.service, data.date, data.message),
     });
 
     await transporter.sendMail({
-      from: process.env.SMTP_FROM,
-      to: process.env.SMTP_FROM,
-      replyTo: email,
-      subject: `New Booking - ${sanitizedName} - ${service || "General Inquiry"}`,
-      html: ownerEmailTemplate(sanitizedName, email, phone, service, date, sanitizedMessage),
-    });
-
-    await transporter.sendMail({
-      from: process.env.SMTP_FROM,
-      to: email,
-      subject: "Booking Confirmed - The Bike Mech",
-      html: customerEmailTemplate(sanitizedName, service, date),
+      from: smtpFrom,
+      to: data.email,
+      subject: "Booking request received - The Bike Mech",
+      text: [
+        `Hi ${data.name},`,
+        "Thanks for sending your booking request.",
+        `Service: ${data.service}`,
+        `Preferred date: ${data.date || "To be confirmed"}`,
+        "Clive will confirm availability and the next step within 24 hours.",
+        "For urgent work, call or WhatsApp 062 323 5295.",
+      ].join("\n"),
+      html: customerEmailTemplate(data.name, data.service, data.date),
     });
 
     return NextResponse.json({ success: true, message: "Email sent successfully" });
   } catch (error) {
-    console.error("Email error:", error);
+    console.error("Contact API email error:", error);
     return NextResponse.json(
       { error: "Failed to send email" },
-      { status: 500 }
+      { status: 503 },
     );
   }
 }

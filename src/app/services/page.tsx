@@ -42,20 +42,24 @@ export default function ServicesPage() {
   const [showPopular, setShowPopular] = useState(false);
   const [services, setServices] = useState<SanityService[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     async function fetchServices() {
       try {
         const sanityServices = await getServices();
         setServices(sanityServices);
+        setError(false);
       } catch (error) {
         console.error('Failed to fetch services from Sanity:', error);
+        setError(true);
       } finally {
         setLoading(false);
       }
     }
     fetchServices();
-  }, []);
+  }, [reloadKey]);
 
   const filteredServices = services.filter(service => {
     if (showPopular) return service.popular;
@@ -123,6 +127,19 @@ export default function ServicesPage() {
               </Card>
             ))}
           </div>
+        ) : error ? (
+          <div role="alert" className="glass-card p-8 text-center mb-12">
+            <h2 className="text-xl font-semibold text-white">Services could not be loaded</h2>
+            <p className="text-zinc-400 mt-2 mb-5">Please check your connection and try again.</p>
+            <Button className="btn-primary" onClick={() => setReloadKey((key) => key + 1)}>
+              Retry
+            </Button>
+          </div>
+        ) : services.length === 0 ? (
+          <div className="glass-card p-8 text-center mb-12">
+            <h2 className="text-xl font-semibold text-white">No services are published yet</h2>
+            <p className="text-zinc-400 mt-2">Call or WhatsApp Clive for current repair options.</p>
+          </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-8 md:mb-12">
             {displayedServices.map((service, index) => {
@@ -162,13 +179,13 @@ export default function ServicesPage() {
                     ))}
                   </ul>
 
-                  {(service as any).showPriceNote && (
+                  {service.showPriceNote && (
                     <p className="text-xs text-zinc-500 italic mb-4">
                       Prices exclude parts. Collection and delivery options available.
                     </p>
                   )}
 
-                  <Link href={`/contact?service=${service.id}`} className="block">
+                  <Link href={`/contact?service=${encodeURIComponent(service.name)}`} className="block">
                     <Button className="w-full btn-primary">
                       Book This Service
                     </Button>

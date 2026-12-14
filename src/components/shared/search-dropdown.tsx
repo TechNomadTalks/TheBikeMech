@@ -100,12 +100,9 @@ export function SearchDropdown({ className = "", onClose }: SearchDropdownProps)
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isOpen, setIsOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
-
-  useEffect(() => { setMounted(true); }, []);
 
   const simpleSearch = (items: any[], keys: string[], term: string): any[] => {
     const lowerTerm = term.toLowerCase();
@@ -117,24 +114,23 @@ export function SearchDropdown({ className = "", onClose }: SearchDropdownProps)
     );
   };
 
-  useEffect(() => {
-    if (!query.trim()) {
+  const updateQuery = (nextQuery: string) => {
+    setQuery(nextQuery);
+    const term = nextQuery.trim();
+    if (!term) {
       setResults([]);
       setIsOpen(false);
       return;
     }
 
     const searchResults: SearchResult[] = [];
-    const term = query.trim();
-
     simpleSearch(services, ['name', 'description'], term).slice(0, 3).forEach(item => searchResults.push({ type: "service", item, score: 1 }));
     simpleSearch(bikes, ['title', 'description', 'category'], term).slice(0, 3).forEach(item => searchResults.push({ type: "bike", item, score: 1 }));
     simpleSearch(faqs, ['question', 'answer', 'category'], term).slice(0, 3).forEach(item => searchResults.push({ type: "faq", item, score: 1 }));
     simpleSearch(sitePages, ['title', 'id'], term).slice(0, 2).forEach(item => searchResults.push({ type: "page", item, score: 1 }));
-
     setResults(searchResults.slice(0, 10));
     setIsOpen(true);
-  }, [query]);
+  };
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -212,17 +208,6 @@ export function SearchDropdown({ className = "", onClose }: SearchDropdownProps)
     }
   };
 
-  if (!mounted) {
-    return (
-      <div className={`relative ${className}`}>
-        <div className="flex items-center bg-white/5 border border-white/10 rounded-lg px-3 py-2">
-          <Search className="w-4 h-4 text-zinc-500" />
-          <div className="ml-2 w-32 h-4 bg-white/5 rounded animate-pulse" />
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div ref={containerRef} className={`relative ${className}`}>
       <div className="flex items-center bg-white/5 border border-white/10 rounded-lg px-3 py-2 focus-within:border-green-500/50 focus-within:bg-white/10 transition-colors">
@@ -231,14 +216,14 @@ export function SearchDropdown({ className = "", onClose }: SearchDropdownProps)
           ref={inputRef}
           type="text"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => updateQuery(e.target.value)}
           onKeyDown={handleKeyDown}
           onFocus={() => query && setIsOpen(true)}
           placeholder="Search services, bikes..."
           className="flex-1 bg-transparent border-none outline-none text-white text-sm placeholder:text-zinc-500 ml-2 min-w-0"
         />
         {query && (
-          <button onClick={() => { setQuery(""); setIsOpen(false); }} className="p-1 hover:bg-white/10 rounded transition-colors">
+          <button onClick={() => updateQuery("")} className="p-1 hover:bg-white/10 rounded transition-colors">
             <X className="w-3 h-3 text-zinc-400" />
           </button>
         )}

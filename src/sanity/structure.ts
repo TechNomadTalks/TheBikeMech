@@ -113,12 +113,10 @@ const templateInitialValues: Record<string, Record<string, string>> = {
 
 export const structure: StructureResolver = (S) => {
   const createWithTemplate = (templateKey: string) => {
-    const template = templateInitialValues[templateKey]
     return S.editor()
       .id(`new-${templateKey}`)
       .schemaType('event')
       .documentId(`new-${templateKey}`)
-      .initialObjectTemplate(template)
       .views([S.view.form()])
   }
 

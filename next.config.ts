@@ -2,10 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   reactStrictMode: false,
+  experimental: {
+    cpus: 1,
+  },
   async headers() {
     return [
       {
@@ -15,11 +15,11 @@ const nextConfig: NextConfig = {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-eval' 'unsafe-inline'",
+              "script-src 'self'",
               "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' data: blob: https:",
+              "img-src 'self' data: blob: https://cdn.sanity.io",
               "font-src 'self' data:",
-              "connect-src 'self' https: wss:",
+              "connect-src 'self' https://*.sanity.io wss://*.sanity.io",
               "frame-src 'self' https://www.facebook.com https://www.google.com https://www.google.com/maps",
               "object-src 'none'",
               "base-uri 'self'",

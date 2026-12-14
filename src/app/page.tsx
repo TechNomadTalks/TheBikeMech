@@ -8,7 +8,6 @@ import {
   ChevronRight, 
   Wrench, 
   Settings, 
-  Bike, 
   Cog, 
   Zap,
   Star,
@@ -16,15 +15,12 @@ import {
   ArrowDown,
   Phone,
   Clock,
-  Shield,
-  Award
+  Shield
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { getSiteSettings, type SanitySiteSettings } from "@/sanity/lib/siteSettings";
-
-// Services data
+// Workshop service highlights
 const services = [
   {
     id: "tune-up",
@@ -46,16 +42,7 @@ const services = [
   },
 ];
 
-function getStats(settings: SanitySiteSettings | null) {
-  return [
-    { value: settings?.bikesServiced || 5000, suffix: "+", label: "Bikes Serviced", icon: Bike },
-    { value: settings?.yearsExperience || 15, suffix: "+", label: "Years Experience", icon: Award },
-    { value: settings?.customerSatisfaction || 98, suffix: "%", label: "Customer Satisfaction", icon: Star },
-    { value: settings?.emergencyResponse || 24, suffix: "hr", label: "Emergency Response", icon: Clock },
-  ];
-}
-
-// Testimonials data
+// Customer reviews
 const testimonials = [
   {
     id: 1,
@@ -207,61 +194,7 @@ const stagger = {
 };
 
 export default function HomePage() {
-  const [siteSettings, setSiteSettings] = useState<SanitySiteSettings | null>(null);
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
-  const [counters, setCounters] = useState<number[]>([0, 0, 0, 0]);
-  const counterRef = useRef<HTMLDivElement>(null);
-  const hasAnimated = useRef(false);
-
-  const stats = getStats(siteSettings);
-
-  useEffect(() => {
-    async function fetchSettings() {
-      try {
-        const settings = await getSiteSettings();
-        setSiteSettings(settings);
-      } catch (error) {
-        console.error('Failed to fetch site settings:', error);
-      }
-    }
-    fetchSettings();
-  }, []);
-
-  // Animate counters when in view
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && !hasAnimated.current) {
-          hasAnimated.current = true;
-          stats.forEach((stat, index) => {
-            const duration = 2000;
-            const steps = 60;
-            const increment = stat.value / steps;
-            let current = 0;
-            const timer = setInterval(() => {
-              current += increment;
-              if (current >= stat.value) {
-                current = stat.value;
-                clearInterval(timer);
-              }
-              setCounters((prev) => {
-                const newCounters = [...prev];
-                newCounters[index] = Math.floor(current);
-                return newCounters;
-              });
-            }, duration / steps);
-          });
-        }
-      },
-      { threshold: 0.5 }
-    );
-
-    if (counterRef.current) {
-      observer.observe(counterRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, []);
 
   const [isDesktop, setIsDesktop] = useState(false);
 
@@ -334,16 +267,16 @@ export default function HomePage() {
               variants={fadeInUp}
               className="text-4xl md:text-5xl lg:text-7xl font-bold mb-6"
             >
-              <span className="text-white">Your Bike Deserves the </span>
-              <span className="gradient-text">Best Care</span>
+              <span className="text-white">Bike repairs in </span>
+              <span className="gradient-text">Umtentweni</span>
             </motion.h1>
             
             <motion.p
               variants={fadeInUp}
               className="text-lg md:text-xl text-zinc-400 mb-8 max-w-2xl mx-auto"
             >
-              From basic tune-ups to complete overhauls, we provide professional 
-              bicycle repair and maintenance services to keep you riding smooth.
+              Clive services road, mountain, and e-bikes at the South Coast workshop,
+              from tune-ups and brake repairs to race-week support.
             </motion.p>
             
             <motion.div
@@ -403,154 +336,29 @@ export default function HomePage() {
         </button>
       </section>
 
-      {/* Stats Section */}
-      <section ref={counterRef} className="py-16 px-4 lg:px-8 border-y border-white/10">
-        <div className="container mx-auto">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
-            {stats.map((stat, index) => {
-              const Icon = stat.icon;
+      <section className="py-16 px-4 lg:px-8 border-y border-white/10">
+        <div className="container mx-auto max-w-5xl">
+          <div className="text-center mb-8">
+            <Badge className="bg-[#22c55e]/20 text-[#22c55e] border-[#22c55e]/30 px-4 py-1">
+              Workshop in Umtentweni
+            </Badge>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {[
+              { title: "Repairs and servicing", text: "Tune-ups, brake and gear adjustments, punctures, cables, and full services.", icon: Wrench },
+              { title: "Race event support", text: "Mechanical support for Sani2c, Go2Berg, Berg n Bush, and other local events.", icon: Shield },
+              { title: "Used bike sales", text: "Pre-owned bikes checked by Clive, with trade-ins and consignment discussed locally.", icon: Settings },
+            ].map((item) => {
+              const Icon = item.icon;
               return (
-                <motion.div
-                  key={stat.label}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  className="text-center"
-                >
-                  <div className="w-12 h-12 rounded-xl bg-[#22c55e]/10 flex items-center justify-center mx-auto mb-4">
-                    <Icon className="w-6 h-6 text-[#22c55e]" />
-                  </div>
-                  <div className="text-3xl md:text-4xl font-bold text-white mb-2">
-                    <span className="stat-number">{counters[index]}</span>
-                    <span className="gradient-text">{stat.suffix}</span>
-                  </div>
-                  <p className="text-zinc-400 text-sm">{stat.label}</p>
-                </motion.div>
+                <Card key={item.title} className="p-6">
+                  <Icon className="mb-4 h-6 w-6 text-[#22c55e]" aria-hidden="true" />
+                  <h2 className="text-lg font-semibold text-white">{item.title}</h2>
+                  <p className="mt-2 text-sm leading-relaxed text-zinc-400">{item.text}</p>
+                </Card>
               );
             })}
           </div>
-        </div>
-      </section>
-
-      {/* Why Choose Us / Quality Metrics */}
-      <section className="py-20 px-4 lg:px-8 bg-gradient-to-b from-transparent to-[#0a0a0a]/50">
-        <div className="container mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-12"
-          >
-            <Badge className="bg-[#22c55e]/20 text-[#22c55e] border-[#22c55e]/30 px-4 py-1 mb-4">
-              Why Choose Us
-            </Badge>
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              Quality <span className="gradient-text">You Can Trust</span>
-            </h2>
-            <p className="text-zinc-400 max-w-2xl mx-auto">
-              Years of experience serving the cycling community with expert repairs and exceptional service
-            </p>
-          </motion.div>
-
-          <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-8">
-            {/* Customer Satisfaction */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
-            >
-              <Card className="glass-card p-3 md:p-6">
-                <h3 className="text-sm md:text-lg font-semibold text-white mb-2 md:mb-6">Satisfaction</h3>
-                {/* Horizontal bar */}
-                <div className="space-y-3">
-                  <div>
-                    <div className="flex justify-between text-xs md:text-sm mb-1">
-                      <span className="text-zinc-300">Overall</span>
-                      <span className="text-[#22c55e] font-bold">90%</span>
-                    </div>
-                    <div className="h-3 bg-white/10 rounded-full overflow-hidden">
-                      <div className="h-full bg-gradient-to-r from-[#22c55e] to-[#16a34a] rounded-full" style={{ width: '90%' }} />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 mt-3">
-                    <div className="bg-white/5 rounded-lg p-2 text-center">
-                      <div className="text-sm md:text-base font-bold text-[#22c55e]">5★</div>
-                      <div className="text-xs text-zinc-500">65%</div>
-                    </div>
-                    <div className="bg-white/5 rounded-lg p-2 text-center">
-                      <div className="text-sm md:text-base font-bold text-[#06b6d4]">4★</div>
-                      <div className="text-xs text-zinc-500">25%</div>
-                    </div>
-                    <div className="bg-white/5 rounded-lg p-2 text-center">
-                      <div className="text-sm md:text-base font-bold text-zinc-400">3★</div>
-                      <div className="text-xs text-zinc-500">10%</div>
-                    </div>
-                  </div>
-                </div>
-              </Card>
-            </motion.div>
-
-            {/* Service Expertise - Pie Chart */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2 }}
-              className="col-span-1"
-            >
-              <Card className="glass-card p-3 md:p-6">
-                <h3 className="text-sm md:text-lg font-semibold text-white mb-2 md:mb-4">Services</h3>
-                {/* Simple Pie Chart */}
-                <div className="flex items-center gap-4">
-                  <svg viewBox="0 0 100 100" className="w-24 h-24 md:w-32 md:h-32">
-                    {/* Repairs 45% - Green */}
-                    <circle cx="50" cy="50" r="40" fill="transparent" stroke="#22c55e" strokeWidth="20" strokeDasharray="125.6 251.2" strokeDashoffset="0" transform="rotate(-90 50 50)"/>
-                    {/* Service 30% - Pink - starts at 45% */}
-                    <circle cx="50" cy="50" r="40" fill="transparent" stroke="#ec4899" strokeWidth="20" strokeDasharray="83.7 251.2" strokeDashoffset="-125.6" transform="rotate(-90 50 50)"/>
-                    {/* Events 15% - Blue - starts at 75% */}
-                    <circle cx="50" cy="50" r="40" fill="transparent" stroke="#3b82f6" strokeWidth="20" strokeDasharray="41.9 251.2" strokeDashoffset="-209.3" transform="rotate(-90 50 50)"/>
-                    {/* Custom 10% - Orange - starts at 90% */}
-                    <circle cx="50" cy="50" r="40" fill="transparent" stroke="#f97316" strokeWidth="20" strokeDasharray="27.9 251.2" strokeDashoffset="-251.2" transform="rotate(-90 50 50)"/>
-                  </svg>
-                  <div className="flex-1 space-y-1 text-xs">
-                    <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#22c55e]"></span>Repairs 45%</div>
-                    <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#ec4899]"></span>Service 30%</div>
-                    <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#3b82f6]"></span>Events 15%</div>
-                    <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#f97316]"></span>Custom 10%</div>
-                  </div>
-                </div>
-              </Card>
-            </motion.div>
-          </div>
-
-          {/* Hexagon Stats */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-6"
-          >
-            {[
-              { number: `${siteSettings?.yearsExperience || 15}+`, label: 'Years Experience', icon: '🔧' },
-              { number: `${siteSettings?.bikesServiced || 5000}+`, label: 'Bikes Serviced', icon: '🚴' },
-              { number: '50+', label: 'Events Covered', icon: '🏆' },
-              { number: '100%', label: 'Quality Guarantee', icon: '✅' },
-            ].map((stat, index) => (
-              <div
-                key={stat.label}
-                className="relative group"
-              >
-                <div className="absolute inset-0 bg-gradient-to-br from-[#22c55e]/20 to-[#06b6d4]/20 rounded-xl transform rotate-0 group-hover:rotate-1 transition-transform duration-300" />
-                <div className="absolute inset-0 bg-[#0a0a0a] rounded-xl border border-white/10" />
-                <div className="relative p-6 text-center">
-                  <div className="text-3xl mb-2">{stat.icon}</div>
-                  <div className="text-2xl md:text-3xl font-bold gradient-text">{stat.number}</div>
-                  <div className="text-sm text-zinc-400">{stat.label}</div>
-                </div>
-              </div>
-            ))}
-          </motion.div>
         </div>
       </section>
 
@@ -715,11 +523,11 @@ export default function HomePage() {
             <div className="absolute inset-0 bg-gradient-to-r from-[#22c55e]/10 to-[#06b6d4]/10" />
             <div className="relative z-10">
               <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-                Ready to Get Your Bike <span className="gradient-text">Back on the Road?</span>
+                Need Your Bike <span className="gradient-text">Ready to Ride?</span>
               </h2>
               <p className="text-zinc-400 mb-8 max-w-2xl mx-auto">
-                Book your service today and experience professional bicycle care. 
-                We offer quick turnaround times and quality guaranteed work.
+                Send the bike and repair details below. Clive will confirm the work,
+                timing, and a quote before starting.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                 <Link href="/contact">

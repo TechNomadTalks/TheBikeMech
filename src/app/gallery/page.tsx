@@ -26,20 +26,24 @@ export default function GalleryPage() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [galleryImages, setGalleryImages] = useState<SanityGalleryImage[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     async function fetchGallery() {
       try {
         const images = await getGalleryImages();
         setGalleryImages(images);
+        setError(false);
       } catch (error) {
         console.error('Failed to fetch gallery from Sanity:', error);
+        setError(true);
       } finally {
         setLoading(false);
       }
     }
     fetchGallery();
-  }, []);
+  }, [reloadKey]);
 
   const filteredImages = selectedCategory === "All"
     ? galleryImages
@@ -118,6 +122,20 @@ export default function GalleryPage() {
               </Card>
             ))}
           </div>
+        ) : error ? (
+          <div role="alert" className="glass-card p-8 text-center">
+            <h2 className="text-xl font-semibold text-white">The gallery could not be loaded</h2>
+            <p className="text-zinc-400 mt-2 mb-5">Please check your connection and try again.</p>
+            <Button className="btn-primary" onClick={() => setReloadKey((key) => key + 1)}>
+              Retry
+            </Button>
+          </div>
+        ) : galleryImages.length === 0 ? (
+          <div className="glass-card p-8 text-center">
+            <Camera className="mx-auto mb-4 h-10 w-10 text-zinc-500" />
+            <h2 className="text-xl font-semibold text-white">No gallery images yet</h2>
+            <p className="text-zinc-400 mt-2">Workshop photos will appear here when added.</p>
+          </div>
         ) : (
           <motion.div 
             layout
@@ -133,10 +151,13 @@ export default function GalleryPage() {
                   exit={{ opacity: 0, scale: 0.9 }}
                   transition={{ duration: 0.3 }}
                 >
-                  <Card
-                    className="glass-card glass-card-hover overflow-hidden cursor-pointer group"
-                    onClick={() => openLightbox(index)}
-                  >
+                  <Card className="glass-card glass-card-hover overflow-hidden group">
+                    <button
+                      type="button"
+                      onClick={() => openLightbox(index)}
+                      className="w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e]"
+                      aria-label={`Open ${image.title || "gallery image"}`}
+                    >
                     <div className="aspect-square relative">
                       {image.imageUrl ? (
                         <img 
@@ -159,6 +180,7 @@ export default function GalleryPage() {
                     <div className="p-3">
                       <h3 className="font-medium text-white text-sm">{image.title}</h3>
                     </div>
+                    </button>
                   </Card>
                 </motion.div>
               ))}
@@ -173,6 +195,7 @@ export default function GalleryPage() {
               {/* Close button */}
               <button
                 onClick={() => setLightboxOpen(false)}
+                aria-label="Close gallery"
                 className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-black/50 flex items-center justify-center text-white hover:bg-black/70 transition-colors"
               >
                 <X className="w-5 h-5" />
@@ -181,12 +204,14 @@ export default function GalleryPage() {
               {/* Navigation buttons */}
               <button
                 onClick={() => navigateImage("prev")}
+                aria-label="Previous image"
                 className="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-black/50 flex items-center justify-center text-white hover:bg-black/70 transition-colors"
               >
                 <ChevronLeft className="w-6 h-6" />
               </button>
               <button
                 onClick={() => navigateImage("next")}
+                aria-label="Next image"
                 className="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-black/50 flex items-center justify-center text-white hover:bg-black/70 transition-colors"
               >
                 <ChevronRight className="w-6 h-6" />
