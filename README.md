@@ -46,6 +46,13 @@ unknown origins, malformed submissions, honeypot submissions, and missing SMTP
 configuration with explicit HTTP responses. HTML email fields are escaped and plain-text
 alternatives are included.
 
+## Bike listings
+
+Current used-bike inventory is loaded from Sanity documents of type `bikeListing`. The
+workshop's CMS schema includes title, price, category, description, year, featured/sold
+status, and an image. Sold listings are excluded automatically. When no listings exist,
+the page provides a clear BikeHub and booking call to action.
+
 ## Features
 
 - **Services** - Full service menu with pricing

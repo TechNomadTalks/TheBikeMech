@@ -143,8 +143,8 @@ export default function ContactPage() {
             Contact <span className="gradient-text">Us</span>
           </h1>
           <p className="text-zinc-400 max-w-2xl mx-auto">
-            Ready to book a service or have a question? We're here to help. 
-            Reach out through the form below or contact us directly.
+            Tell Clive what needs attention and when you would like to bring the bike in.
+            You can also call or WhatsApp the workshop directly.
           </p>
         </motion.div>
 
@@ -411,7 +411,7 @@ export default function ContactPage() {
               </p>
               <div className="aspect-video rounded-lg overflow-hidden">
                 <iframe
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3500!2d30.35!3d-30.95!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1eda43d3c1c1c1c1%3A0x1!2s67A%20Old%20St%20Faiths%20Road%2C%20Umtentweni%2C%20South%20Africa!5e0!3m2!1sen!2sza!4v1"
+                  src="https://www.google.com/maps?q=67A+Old+St+Faiths+Road,+Umtentweni,+KwaZulu-Natal,+4235,+South+Africa&output=embed"
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}

@@ -152,9 +152,9 @@ a, button, [role="button"] {
 .gradient-orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.3;
-  animation: float 20s ease-in-out infinite;
+  filter: blur(120px);
+  opacity: 0.12;
+  animation: float 40s ease-in-out infinite;
 }
 
 .gradient-orb-1 {
@@ -203,9 +203,9 @@ a, button, [role="button"] {
 
 /* Glassmorphism card styles */
 .glass-card {
-  background: rgba(17, 17, 17, 0.6);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: rgba(17, 17, 17, 0.92);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 1rem;
 }
