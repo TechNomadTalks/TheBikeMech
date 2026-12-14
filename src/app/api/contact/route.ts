@@ -6,7 +6,45 @@ import { contactSchema } from "@/lib/validations/contact";
 const RATE_LIMIT = 5;
 const RATE_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_MAX_ENTRIES = 5000;
+const MAX_REQUEST_BODY_BYTES = 24 * 1024;
 const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
+
+class RequestBodyTooLargeError extends Error {}
+
+async function readJsonBody(request: Request): Promise<unknown> {
+  const contentLength = request.headers.get("content-length");
+  if (contentLength && Number(contentLength) > MAX_REQUEST_BODY_BYTES) {
+    throw new RequestBodyTooLargeError();
+  }
+
+  const reader = request.body?.getReader();
+  if (!reader) throw new SyntaxError("Request body is missing");
+
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_REQUEST_BODY_BYTES) {
+        await reader.cancel();
+        throw new RequestBodyTooLargeError();
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+}
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (character) => {
@@ -52,7 +90,14 @@ function getClientIP(request: Request): string {
 function isAllowedOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
   const referer = request.headers.get("referer");
-  const source = origin || (referer ? new URL(referer).origin : "");
+  let source = origin;
+  if (!source && referer) {
+    try {
+      source = new URL(referer).origin;
+    } catch {
+      return false;
+    }
+  }
 
   if (!source) return false;
 
@@ -131,6 +176,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Request origin is not allowed" }, { status: 403 });
   }
 
+  const contentType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  if (contentType !== "application/json") {
+    return NextResponse.json({ error: "Content-Type must be application/json" }, { status: 400 });
+  }
+
   const clientIP = getClientIP(request);
   if (!checkRateLimit(clientIP)) {
     return NextResponse.json(
@@ -141,9 +191,12 @@ export async function POST(request: Request) {
 
   let body: unknown;
   try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Malformed JSON" }, { status: 400 });
+    body = await readJsonBody(request);
+  } catch (error) {
+    const message = error instanceof RequestBodyTooLargeError
+      ? "Request body is too large"
+      : "Malformed JSON";
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 
   let data;
@@ -177,10 +230,19 @@ export async function POST(request: Request) {
   }
 
   try {
+    const port = Number(smtpPort);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      console.error("Contact API: invalid SMTP configuration");
+      return NextResponse.json(
+        { error: "Email service is temporarily unavailable" },
+        { status: 503 },
+      );
+    }
+
     const transporter = nodemailer.createTransport({
       host: smtpHost,
-      port: Number.parseInt(smtpPort, 10),
-      secure: smtpPort === "465",
+      port,
+      secure: port === 465,
       auth: { user: smtpUser, pass: smtpPassword },
     });
 
@@ -198,7 +260,7 @@ export async function POST(request: Request) {
       from: smtpFrom,
       to: smtpFrom,
       replyTo: data.email,
-      subject: `New Booking - ${data.name} - ${data.service}`,
+      subject: "New booking request",
       text: plainOwnerBody,
       html: ownerEmailTemplate(data.name, data.email, data.phone, data.service, data.date, data.message),
     });
@@ -220,7 +282,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true, message: "Email sent successfully" });
   } catch (error) {
-    console.error("Contact API email error:", error);
+    console.error("Contact API email error:", error instanceof Error ? error.name : "Unknown error");
     return NextResponse.json(
       { error: "Failed to send email" },
       { status: 503 },

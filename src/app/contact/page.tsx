@@ -30,26 +30,16 @@ import {
   ChevronDown
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { contactSchema, type ContactFormData } from "@/lib/validations/contact";
+import {
+  contactSchema,
+  contactServiceOptions,
+  type ContactFormData,
+} from "@/lib/validations/contact";
 
 const Calendar = dynamic(() => import("@/components/ui/calendar").then(mod => ({ default: mod.Calendar })), {
   ssr: false,
   loading: () => <div className="h-[300px] w-[280px] bg-[#111] rounded-lg flex items-center justify-center"><span className="text-zinc-500">Loading...</span></div>
 });
-
-const services = [
-  "Bike Sales",
-  "Basic Tune-Up",
-  "Full Service",
-  "Brake Adjustment",
-  "Gear Tuning",
-  "Chain Replacement",
-  "Tube/Tyre Repair",
-  "Cable Replacement",
-  "Bottom Bracket Service",
-  "Emergency Repair",
-  "Other",
-];
 
 export default function ContactPage() {
   const [formData, setFormData] = useState<ContactFormData>({
@@ -70,6 +60,8 @@ export default function ContactPage() {
   useEffect(() => {
     const requestedService = new URLSearchParams(window.location.search).get("service");
     if (!requestedService) return;
+    // URL query parameters are only available in the browser after hydration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setFormData((current) => ({
       ...current,
       service: requestedService,
@@ -231,12 +223,12 @@ export default function ContactPage() {
                         <SelectValue placeholder="Select a service" />
                       </SelectTrigger>
                       <SelectContent className="bg-[#111] border-white/10">
-                        {formData.service && !services.includes(formData.service) ? (
+                        {formData.service && !contactServiceOptions.some((service) => service === formData.service) ? (
                           <SelectItem value={formData.service} className="text-white hover:bg-white/10">
                             {formData.service}
                           </SelectItem>
                         ) : null}
-                        {services.map((service) => (
+                        {contactServiceOptions.map((service) => (
                           <SelectItem key={service} value={service} className="text-white hover:bg-white/10">
                             {service}
                           </SelectItem>

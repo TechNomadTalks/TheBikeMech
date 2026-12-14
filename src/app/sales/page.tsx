@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Bike, ExternalLink, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -17,22 +17,31 @@ export default function SalesPage() {
   const [error, setError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
-  const loadBikes = useCallback(async () => {
-    setLoading(true);
-    setError(false);
-    try {
-      setBikes(await getBikeListings());
-    } catch (queryError) {
-      console.error("Failed to fetch bike listings:", queryError);
-      setError(true);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    void loadBikes();
-  }, [loadBikes, reloadKey]);
+    let active = true;
+    getBikeListings()
+      .then((listings) => {
+        if (active) setBikes(listings);
+      })
+      .catch((queryError: unknown) => {
+        if (!active) return;
+        console.error("Failed to fetch bike listings:", queryError);
+        setError(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [reloadKey]);
+
+  const retryLoadingBikes = () => {
+    setError(false);
+    setLoading(true);
+    setReloadKey((key) => key + 1);
+  };
 
   return (
     <div className="py-12 px-4 lg:px-8">
@@ -66,7 +75,7 @@ export default function SalesPage() {
           <div role="alert" className="glass-card p-8 text-center">
             <h2 className="text-xl font-semibold text-white">Bike listings could not be loaded</h2>
             <p className="text-zinc-400 mt-2 mb-5">Check your connection, then try again.</p>
-            <Button className="btn-primary" onClick={() => setReloadKey((key) => key + 1)}>
+            <Button className="btn-primary" onClick={retryLoadingBikes}>
               <RefreshCw className="mr-2 h-4 w-4" />
               Retry
             </Button>

@@ -12,23 +12,6 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: [
           {
-            key: "Content-Security-Policy",
-            value: [
-              "default-src 'self'",
-              "script-src 'self' 'unsafe-inline'",
-              "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' data: blob: https://cdn.sanity.io",
-              "font-src 'self' data:",
-              "connect-src 'self' https://*.sanity.io wss://*.sanity.io",
-              "frame-src 'self' https://www.facebook.com https://www.google.com https://www.google.com/maps",
-              "object-src 'none'",
-              "base-uri 'self'",
-              "form-action 'self'",
-              "frame-ancestors 'none'",
-              "upgrade-insecure-requests",
-            ].join("; "),
-          },
-          {
             key: "X-Content-Type-Options",
             value: "nosniff",
           },
@@ -38,7 +21,7 @@ const nextConfig: NextConfig = {
           },
           {
             key: "X-XSS-Protection",
-            value: "1; mode=block",
+            value: "0",
           },
           {
             key: "Referrer-Policy",
