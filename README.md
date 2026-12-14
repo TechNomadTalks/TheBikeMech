@@ -64,6 +64,9 @@ the page provides a clear BikeHub and booking call to action.
 - The production sitemap is served from `/sitemap.xml`; `public/robots.txt` declares it.
 - Run `npx tsc --noEmit`, `npm run lint`, and `npm run build` before deployment. Builds use
   webpack with one worker to avoid memory pressure in constrained hosting environments.
+- Homepage and route headings use visible-first motion settings so workshop copy remains
+  readable even before client hydration. The services page keeps a concise core service menu
+  available if the Sanity CDN is temporarily unreachable.
 
 ## Features
 

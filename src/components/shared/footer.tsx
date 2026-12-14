@@ -31,7 +31,9 @@ export function Footer() {
               />
             </Link>
             <p className="text-zinc-400 text-sm leading-relaxed">
-              Professional bicycle repair and maintenance services. Known for servicing at events like Sani2c, Go2Berg, and Berg n Bush. From basic tune-ups to custom builds, we keep your ride smooth and safe.
+              Bicycle repairs and used bike sales from 67A Old St Faiths Road in Umtentweni.
+              Clive handles tune-ups, full services, parts fitting and mechanical support at
+              Sani2c, Go2Berg, Berg n Bush and other local cycling events.
             </p>
             <div className="flex gap-4">
               <a

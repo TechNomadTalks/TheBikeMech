@@ -20,7 +20,7 @@ const team = [
   {
     name: "Clive Berry",
     role: "Owner & Lead Mechanic",
-    bio: "Full time bicycle repair specialist since 2017. Known for servicing at major events like Sani2c, Go2Berg, and Berg n Bush.",
+    bio: "Bicycle mechanic and owner of The Bike Mech. Known for workshop repairs and mechanical support at Sani2c, Go2Berg, Berg n Bush, and other local cycling events.",
     specialties: ["Event Support", "Custom Builds", "Mountain Bikes", "Road Bikes"],
   },
 ];
@@ -73,7 +73,7 @@ export default function AboutPage() {
       <div className="container mx-auto">
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-16"
         >
@@ -99,20 +99,19 @@ export default function AboutPage() {
           <div className="space-y-6">
             <h2 className="text-2xl font-bold text-white">Our Story</h2>
             <p className="text-zinc-400 leading-relaxed">
-              The Bike Mech started as a passion project born from a lifelong love for cycling 
-              and mechanics on the South Coast of KwaZulu-Natal. What began as helping friends 
-              with their bike repairs quickly grew into something bigger.
+              The Bike Mech began on the South Coast of KwaZulu-Natal with practical bicycle
+              repairs and a straightforward approach: diagnose the problem, explain the options,
+              and do the work carefully.
             </p>
             <p className="text-zinc-400 leading-relaxed">
-              Over the years, we've grown to provide professional bicycle repair services across 
-              the South Coast, but our core values remain the same: quality workmanship, honest 
-              advice, and a genuine love for what we do.
+              The workshop now serves road, mountain, commuter and e-bike riders across Umtentweni
+              and nearby South Coast towns. Customers can ask about tune-ups, parts, custom builds,
+              used bikes, trade-ins and collection or delivery arrangements.
             </p>
             <p className="text-zinc-400 leading-relaxed">
-              Today, we're proud to serve hundreds of cyclists across KwaZulu-Natal, from casual 
-              riders to competitive athletes. We're known for providing expert mechanical support 
-              at major events like Sani2c, Go2Berg, and Berg n Bush. Every bike that comes through 
-              our doors receives the same attention to detail we'd want for our own rides.
+              Clive also works at major cycling events including Sani2c, Go2Berg and Berg n Bush.
+              The same process is used for race support: check the bike, address the immediate
+              issue, explain any remaining work and get the rider back on the course.
             </p>
           </div>
           <div className="aspect-video rounded-xl overflow-hidden">

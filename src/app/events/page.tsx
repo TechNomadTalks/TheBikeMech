@@ -18,8 +18,8 @@ export default function EventsPage() {
             Cycling <span className="gradient-text">Events</span>
           </h1>
           <p className="text-zinc-400 max-w-2xl mx-auto mb-6">
-            Upcoming race events, group rides, and cycling adventures on the South Coast. 
-            We provide on-site mechanical support at major events.
+            Find race dates and contact Clive ahead of event week for mechanical support.
+            The workshop assists with pre-race checks, punctures, gears, brakes and urgent trackside repairs.
           </p>
           
           <Link 

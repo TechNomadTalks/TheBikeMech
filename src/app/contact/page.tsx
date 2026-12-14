@@ -132,7 +132,7 @@ export default function ContactPage() {
       <div className="container mx-auto">
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-12"
         >
@@ -166,7 +166,7 @@ export default function ContactPage() {
                   >
                     <CheckCircle2 className="w-10 h-10 text-black" />
                   </motion.div>
-                  <h2 className="text-2xl font-bold text-white mb-3">Message Sent!</h2>
+                  <h2 className="text-2xl font-bold text-white mb-3">Booking request sent</h2>
                   <p className="text-zinc-400 mb-8 max-w-sm mx-auto">
                     Thank you for reaching out. We'll get back to you as soon as possible.
                   </p>

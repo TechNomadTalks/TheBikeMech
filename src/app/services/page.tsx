@@ -38,6 +38,42 @@ const stagger = {
   },
 };
 
+const fallbackServices: SanityService[] = [
+  {
+    _id: "basic-tune-up",
+    name: "Basic Tune-Up",
+    price: 0,
+    description: "Brake, gear and bolt adjustments with a safety check.",
+    features: ["Brake adjustment", "Gear tuning", "Safety check"],
+    popular: true,
+    fromPrice: true,
+    icon: "settings",
+    showPriceNote: true,
+  },
+  {
+    _id: "full-service",
+    name: "Full Service",
+    price: 0,
+    description: "A complete workshop service for everyday, road, mountain and e-bikes.",
+    features: ["Drivetrain inspection", "Bearing and brake check", "Full adjustment"],
+    popular: true,
+    fromPrice: true,
+    icon: "wrench",
+    showPriceNote: true,
+  },
+  {
+    _id: "brake-adjustment",
+    name: "Brake Adjustment",
+    price: 0,
+    description: "Brake pad setup, cable or hydraulic inspection and stopping check.",
+    features: ["Pad alignment", "Cable or hydraulic check", "Road test"],
+    popular: false,
+    fromPrice: true,
+    icon: "cog",
+    showPriceNote: true,
+  },
+];
+
 export default function ServicesPage() {
   const [showPopular, setShowPopular] = useState(false);
   const [services, setServices] = useState<SanityService[]>([]);
@@ -49,11 +85,12 @@ export default function ServicesPage() {
     async function fetchServices() {
       try {
         const sanityServices = await getServices();
-        setServices(sanityServices);
+        setServices(sanityServices.length > 0 ? sanityServices : fallbackServices);
         setError(false);
       } catch (error) {
         console.error('Failed to fetch services from Sanity:', error);
         setError(true);
+        setServices(fallbackServices);
       } finally {
         setLoading(false);
       }
@@ -75,7 +112,7 @@ export default function ServicesPage() {
       <div className="container mx-auto max-w-7xl">
         {/* Header */}
         <motion.div
-          initial="hidden"
+          initial={false}
           animate="visible"
           variants={stagger}
           className="text-center mb-12"
@@ -95,8 +132,8 @@ export default function ServicesPage() {
             variants={fadeInUp}
             className="text-zinc-400 max-w-2xl mx-auto"
           >
-            From basic tune-ups to complete overhauls, we offer a complete range of 
-            bicycle repair and maintenance services.
+            Repair road, mountain and e-bikes at the Umtentweni workshop. Ask for a tune-up,
+            a full service, brake or gear work, puncture repairs, cables, parts fitting or a custom build.
           </motion.p>
         </motion.div>
 
@@ -112,6 +149,21 @@ export default function ServicesPage() {
           </Button>
         </div>
 
+        {error ? (
+          <div role="alert" className="glass-card mb-8 p-5 text-center">
+            <p className="text-sm text-zinc-300">
+              The live service menu could not be reached. These core workshop options are shown while the connection is restored.
+            </p>
+            <Button
+              variant="outline"
+              className="btn-secondary mt-4"
+              onClick={() => setReloadKey((key) => key + 1)}
+            >
+              Retry live menu
+            </Button>
+          </div>
+        ) : null}
+
         {/* Services Grid */}
         {loading ? (
           <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
@@ -126,19 +178,6 @@ export default function ServicesPage() {
                 </div>
               </Card>
             ))}
-          </div>
-        ) : error ? (
-          <div role="alert" className="glass-card p-8 text-center mb-12">
-            <h2 className="text-xl font-semibold text-white">Services could not be loaded</h2>
-            <p className="text-zinc-400 mt-2 mb-5">Please check your connection and try again.</p>
-            <Button className="btn-primary" onClick={() => setReloadKey((key) => key + 1)}>
-              Retry
-            </Button>
-          </div>
-        ) : services.length === 0 ? (
-          <div className="glass-card p-8 text-center mb-12">
-            <h2 className="text-xl font-semibold text-white">No services are published yet</h2>
-            <p className="text-zinc-400 mt-2">Call or WhatsApp Clive for current repair options.</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-8 md:mb-12">

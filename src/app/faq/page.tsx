@@ -95,7 +95,7 @@ export default function FAQPage() {
       <div className="container mx-auto max-w-4xl">
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-12"
         >
@@ -106,8 +106,8 @@ export default function FAQPage() {
             Frequently Asked <span className="gradient-text">Questions</span>
           </h1>
           <p className="text-zinc-400 max-w-2xl mx-auto">
-            Find answers to common questions about our services, booking process, 
-            warranties, and more. Can't find what you're looking for? Contact us!
+            Find answers about workshop services, booking, collection, trade-ins and repair support.
+            If your question is specific to your bike, call or WhatsApp The Bike Mech directly.
           </p>
         </motion.div>
 
