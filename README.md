@@ -53,6 +53,18 @@ workshop's CMS schema includes title, price, category, description, year, featur
 status, and an image. Sold listings are excluded automatically. When no listings exist,
 the page provides a clear BikeHub and booking call to action.
 
+## Deployment
+
+- Set `NEXT_PUBLIC_SITE_URL=https://thebikemech.co.za` in the production environment.
+- The contact endpoint accepts same-origin requests plus configured local origins for development.
+- Configure all `SMTP_*` variables before deploying booking submissions.
+- `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` must point to the production
+  Sanity project. Publishing `bikeListing`, `service`, `galleryImage`, `event`, and
+  `siteSettings` documents controls public content.
+- The production sitemap is served from `/sitemap.xml`; `public/robots.txt` declares it.
+- Run `npx tsc --noEmit`, `npm run lint`, and `npm run build` before deployment. Builds use
+  webpack with one worker to avoid memory pressure in constrained hosting environments.
+
 ## Features
 
 - **Services** - Full service menu with pricing

@@ -56,6 +56,8 @@ a, button, [role="button"] {
 }
 
 :root {
+  --font-geist-sans: Arial, Helvetica, sans-serif;
+  --font-geist-mono: "Courier New", monospace;
   --radius: 0.625rem;
   --background: #0a0a0a;
   --foreground: #fafafa;
