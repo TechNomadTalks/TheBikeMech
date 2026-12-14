@@ -124,11 +124,11 @@ export const structure: StructureResolver = (S) => {
     .title('Content')
     .items([
       S.divider(),
-      S.documentTypeListItem('siteSettings').title('⚙️ Site Settings'),
+      S.documentTypeListItem('siteSettings').title('Site Settings'),
       S.divider(),
       S.listItem({
         id: 'quick-create-events',
-        title: '⚡ Quick Create Event',
+        title: 'Quick Create Event',
         child: () =>
           S.list()
             .title('Select Template')

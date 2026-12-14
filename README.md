@@ -4,6 +4,8 @@ The Bike Mech provides bicycle servicing, repairs, event support and pre-owned b
 
 **Live website:** [thebikemech.co.za](https://thebikemech.co.za)
 
+The public website uses a consistent icon system across its service, contact and event pages.
+
 ## Technology
 
 - Next.js

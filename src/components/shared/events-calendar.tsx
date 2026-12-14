@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Calendar, MapPin, ExternalLink, ChevronLeft, ChevronRight, DollarSign, Route, Trophy, Loader2 } from "lucide-react";
+import { Calendar, MapPin, ExternalLink, ChevronLeft, ChevronRight, DollarSign, Route, Trophy, Loader2, Bike, Flag } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -102,12 +102,19 @@ export function EventsCalendar() {
             >
               {/* Image Placeholder */}
               <div className="aspect-video md:aspect-video bg-gradient-to-br from-[#22c55e]/20 to-[#06b6d4]/20 relative flex items-center justify-center">
-                <div className="text-2xl md:text-4xl opacity-30">🚴</div>
+                <Bike className="h-8 w-8 opacity-30 md:h-12 md:w-12" aria-hidden="true" />
                 <Badge 
                   variant={event.type === "race" ? "default" : "secondary"}
                   className="absolute top-2 left-2 text-[10px] md:text-xs"
                 >
-                  {event.type === "race" ? "🏁 Race" : "🚴 Ride"}
+                  <span className="inline-flex items-center gap-1">
+                    {event.type === "race" ? (
+                      <Flag className="h-3 w-3" aria-hidden="true" />
+                    ) : (
+                      <Bike className="h-3 w-3" aria-hidden="true" />
+                    )}
+                    {event.type === "race" ? "Race" : "Ride"}
+                  </span>
                 </Badge>
               </div>
               
@@ -229,7 +236,14 @@ export function EventsCalendar() {
                       variant={selectedEvent.type === "race" ? "default" : "secondary"}
                       className="mb-2"
                     >
-                      {selectedEvent.type === "race" ? "🏁 Race" : "🚴 Ride"}
+                      <span className="inline-flex items-center gap-1">
+                        {selectedEvent.type === "race" ? (
+                          <Flag className="h-3 w-3" aria-hidden="true" />
+                        ) : (
+                          <Bike className="h-3 w-3" aria-hidden="true" />
+                        )}
+                        {selectedEvent.type === "race" ? "Race" : "Ride"}
+                      </span>
                     </Badge>
                     <h2 className="text-2xl font-bold text-white">{selectedEvent.name}</h2>
                   </div>
