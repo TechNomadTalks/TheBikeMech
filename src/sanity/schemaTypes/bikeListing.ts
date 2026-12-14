@@ -1,4 +1,4 @@
-export default {
+const bikeListing = {
   name: 'bikeListing',
   title: 'Bike Listing',
   type: 'document',
@@ -16,3 +16,5 @@ export default {
     select: { title: 'title', subtitle: 'price', media: 'image' },
   },
 }
+
+export default bikeListing;

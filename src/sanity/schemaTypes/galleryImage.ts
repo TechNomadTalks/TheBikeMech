@@ -1,4 +1,4 @@
-export default {
+const galleryImage = {
   name: 'galleryImage',
   title: 'Gallery Image',
   type: 'document',
@@ -35,3 +35,5 @@ export default {
     },
   ],
 }
+
+export default galleryImage;

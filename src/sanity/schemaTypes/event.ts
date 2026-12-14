@@ -101,7 +101,7 @@ const templateDefaults: Record<string, { type?: string; distance?: string; entry
   },
 }
 
-export default {
+const eventSchema = {
   name: 'event',
   title: 'Event',
   type: 'document',
@@ -204,3 +204,5 @@ export default {
     },
   },
 }
+
+export default eventSchema;

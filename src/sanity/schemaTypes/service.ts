@@ -1,4 +1,4 @@
-export default {
+const service = {
   name: 'service',
   title: 'Service',
   type: 'document',
@@ -60,3 +60,5 @@ export default {
     },
   ],
 }
+
+export default service;
