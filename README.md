@@ -25,32 +25,8 @@ Run `npm run lint` to check the source before deployment.
 
 ## Environment variables
 
-Configure the following names in the deployment environment:
-
-- `DATABASE_URL`
-- `NEXT_PUBLIC_SITE_URL`
-- `SMTP_HOST`
-- `SMTP_PORT`
-- `SMTP_USER`
-- `SMTP_PASSWORD`
-- `SMTP_FROM`
-- `FACEBOOK_APP_ID`
-- `FACEBOOK_APP_SECRET`
-- `FACEBOOK_PAGE_ID`
-- `NEXT_PUBLIC_SANITY_PROJECT_ID`
-- `NEXT_PUBLIC_SANITY_DATASET`
-- `SANITY_REVALIDATE_SECRET`
-- `UPSTASH_REDIS_REST_URL`
-- `UPSTASH_REDIS_REST_TOKEN`
-
-Use `.env.example` as the local configuration reference. Keep deployment-specific values outside source control.
+Configure email, content publishing and hosting integrations in the deployment environment. Use `.env.example` as a local setup reference.
 
 ## Content publishing
 
-Sanity Studio is available at `/studio`. Bike listings, events, gallery photos, services and FAQs can be published in Sanity and appear on the corresponding public pages. Set `SANITY_REVALIDATE_SECRET` in both Sanity and the deployment environment and configure the Sanity webhook to call `/api/revalidate` for immediate content updates.
-
-## Website security
-
-The contact form validates submissions, limits repeated requests using a shared Redis-backed limiter, and protects customer and workshop email content. Configure the Upstash Redis REST URL and token for production; the form fails closed if shared rate limiting is unavailable. The reverse proxy forwards requests only to the website application and supplies the client address used by the form's request controls.
-
-Keep deployment secrets in the hosting provider's environment settings. Do not place SMTP credentials, Sanity webhook secrets, or other private configuration in source control.
+Bike listings, events, gallery photos, services and frequently asked questions can be managed through the website's content publishing tools and displayed on their corresponding pages.

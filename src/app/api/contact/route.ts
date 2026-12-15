@@ -124,8 +124,8 @@ async function checkSharedRateLimit(ip: string, url: string, token: string): Pro
 }
 
 async function checkRateLimit(ip: string): Promise<number | null> {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
   if (url || token) {
     if (!url || !token) throw new Error("Shared rate-limit configuration is incomplete");
     return checkSharedRateLimit(ip, url, token);
