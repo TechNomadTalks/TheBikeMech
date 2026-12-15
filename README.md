@@ -42,3 +42,7 @@ Configure the following names in the deployment environment:
 - `SANITY_REVALIDATE_SECRET`
 
 Use `.env.example` as the local configuration reference. Keep deployment-specific values outside source control.
+
+## Content publishing
+
+Sanity Studio is available at `/studio`. Bike listings, events, gallery photos, services and FAQs can be published in Sanity and appear on the corresponding public pages. Set `SANITY_REVALIDATE_SECRET` in both Sanity and the deployment environment and configure the Sanity webhook to call `/api/revalidate` for immediate content updates.

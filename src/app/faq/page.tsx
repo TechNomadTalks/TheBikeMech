@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 import {
   Accordion,
   AccordionContent,
@@ -11,6 +13,7 @@ import { Card } from "@/components/ui/card";
 import { HelpCircle, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { getFaqCategories, type SanityFaqCategory } from "@/sanity/lib/faq";
 
 const faqCategories = [
   {
@@ -89,6 +92,29 @@ const fadeInUp = {
 };
 
 export default function FAQPage() {
+  const [categories, setCategories] = useState<SanityFaqCategory[]>(
+    faqCategories.map((item, index) => ({ _id: `fallback-${index}`, category: item.category, questions: item.questions })),
+  );
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    getFaqCategories()
+      .then((items) => {
+        if (active) setCategories(items.length ? items : faqCategories.map((item, index) => ({ _id: `fallback-${index}`, category: item.category, questions: item.questions })));
+      })
+      .catch((queryError) => {
+        console.error("Failed to fetch FAQ content:", queryError);
+        if (active) setError(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [reloadKey]);
+
   return (
     <div className="py-12 px-4 lg:px-8">
       <div className="container mx-auto max-w-4xl">
@@ -107,8 +133,21 @@ export default function FAQPage() {
         </div>
 
         {/* FAQ Sections */}
+        {error ? (
+          <div role="alert" className="glass-card mb-8 p-5 text-center">
+            <p className="text-sm text-zinc-300">Live FAQ content could not be reached. The standard answers remain available.</p>
+            <Button variant="outline" className="btn-secondary mt-4" onClick={() => { setError(false); setLoading(true); setReloadKey((key) => key + 1); }}>
+              Retry live FAQ
+            </Button>
+          </div>
+        ) : null}
+        {loading ? (
+          <div className="space-y-4" aria-busy="true">
+            {[1, 2, 3].map((item) => <div key={item} className="glass-card h-20 rounded-lg bg-white/5" />)}
+          </div>
+        ) : (
         <div className="space-y-8">
-          {faqCategories.map((category, categoryIndex) => (
+          {categories.map((category, categoryIndex) => (
             <div
               key={category.category}
             >
@@ -137,6 +176,7 @@ export default function FAQPage() {
             </div>
           ))}
         </div>
+        )}
 
         {/* Still have questions */}
         <div className="glass-card p-8 mt-12 text-center">

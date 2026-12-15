@@ -139,7 +139,15 @@ export default function ContactPage() {
                   <div className="w-20 h-20 bg-gradient-to-br from-[#22c55e] to-[#06b6d4] rounded-full flex items-center justify-center mx-auto mb-6">
                     <CheckCircle2 className="w-10 h-10 text-black" />
                   </div>
-                  <h2 className="text-2xl font-bold text-white mb-3">Booking request sent</h2>
+                  <h2 className="text-2xl font-bold text-white mb-3">
+                    {prefilledService === "Event Registration"
+                      ? "Event registration sent"
+                      : prefilledService === "Bike Purchase Inquiry"
+                        ? "Bike inquiry sent"
+                        : prefilledService === "Service Booking"
+                          ? "Booking request sent"
+                          : "Message sent"}
+                  </h2>
                   <p className="text-zinc-400 mb-8 max-w-sm mx-auto">
                     Thank you for reaching out. We'll get back to you as soon as possible.
                   </p>

@@ -48,6 +48,16 @@ export default function GalleryPage() {
     ? galleryImages
     : galleryImages.filter((img) => img.category === selectedCategory);
 
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "ArrowLeft") setCurrentImageIndex((prev) => prev === 0 ? filteredImages.length - 1 : prev - 1);
+      if (event.key === "ArrowRight") setCurrentImageIndex((prev) => prev === filteredImages.length - 1 ? 0 : prev + 1);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [lightboxOpen, filteredImages.length]);
+
   const openLightbox = (index: number) => {
     setCurrentImageIndex(index);
     setLightboxOpen(true);
@@ -125,6 +135,12 @@ export default function GalleryPage() {
             <Camera className="mx-auto mb-4 h-10 w-10 text-zinc-500" />
             <h2 className="text-xl font-semibold text-white">No gallery images yet</h2>
             <p className="text-zinc-400 mt-2">Workshop photos will appear here when added.</p>
+          </div>
+        ) : filteredImages.length === 0 ? (
+          <div className="glass-card p-8 text-center">
+            <Camera className="mx-auto mb-4 h-10 w-10 text-zinc-500" />
+            <h2 className="text-xl font-semibold text-white">No images in this category</h2>
+            <Button className="btn-secondary mt-5" onClick={() => setSelectedCategory("All")}>View All Photos</Button>
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4">

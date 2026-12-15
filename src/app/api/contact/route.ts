@@ -260,7 +260,7 @@ export async function POST(request: Request) {
       from: smtpFrom,
       to: smtpFrom,
       replyTo: data.email,
-      subject: "New booking request",
+      subject: `New ${data.service} request`,
       text: plainOwnerBody,
       html: ownerEmailTemplate(data.name, data.email, data.phone, data.service, data.date, data.message),
     });
