@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 import { 
   Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -14,6 +16,7 @@ import {
   Heart,
   CheckCircle2
 } from "lucide-react";
+import { getAboutContent, type SanityAboutContent } from "@/sanity/lib/about";
 
 const team = [
   {
@@ -67,6 +70,16 @@ const values = [
 ];
 
 export default function AboutPage() {
+  const [content, setContent] = useState<SanityAboutContent | null>(null);
+
+  useEffect(() => {
+    getAboutContent()
+      .then(setContent)
+      .catch((queryError) => {
+        console.error("Failed to fetch About content:", queryError);
+      });
+  }, []);
+
   return (
     <div className="py-12 px-4 lg:px-8">
       <div className="container mx-auto">
@@ -79,34 +92,25 @@ export default function AboutPage() {
             The Story Behind <span className="gradient-text">The Bike Mech</span>
           </h1>
           <p className="text-zinc-400 max-w-2xl mx-auto">
-            From a passion project to the South Coast's trusted bicycle repair service, 
-            we're dedicated to keeping cyclists on the road.
+            {content?.intro || "From a passion project to the South Coast's trusted bicycle repair service, we're dedicated to keeping cyclists on the road."}
           </p>
         </div>
 
         {/* Story Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
           <div className="space-y-6">
-            <h2 className="text-2xl font-bold text-white">Our Story</h2>
-            <p className="text-zinc-400 leading-relaxed">
-              The Bike Mech began on the South Coast of KwaZulu-Natal with practical bicycle
-              repairs and a straightforward approach: diagnose the problem, explain the options,
-              and do the work carefully.
-            </p>
-            <p className="text-zinc-400 leading-relaxed">
-              The workshop now serves road, mountain, commuter and e-bike riders across Umtentweni
-              and nearby South Coast towns. Customers can ask about tune-ups, parts, custom builds,
-              used bikes, trade-ins and collection or delivery arrangements.
-            </p>
-            <p className="text-zinc-400 leading-relaxed">
-              Clive also works at major cycling events including Sani2c, Go2Berg and Berg n Bush.
-              The same process is used for race support: check the bike, address the immediate
-              issue, explain any remaining work and get the rider back on the course.
-            </p>
+            <h2 className="text-2xl font-bold text-white">{content?.storyTitle || "Our Story"}</h2>
+            {(content?.story?.length ? content.story : [
+              "The Bike Mech began on the South Coast of KwaZulu-Natal with practical bicycle repairs and a straightforward approach: diagnose the problem, explain the options, and do the work carefully.",
+              "The workshop now serves road, mountain, commuter and e-bike riders across Umtentweni and nearby South Coast towns. Customers can ask about tune-ups, parts, custom builds, used bikes, trade-ins and collection or delivery arrangements.",
+              "Clive also works at major cycling events including Sani2c, Go2Berg and Berg n Bush. The same process is used for race support: check the bike, address the immediate issue, explain any remaining work and get the rider back on the course.",
+            ]).map((paragraph) => (
+              <p key={paragraph} className="text-zinc-400 leading-relaxed">{paragraph}</p>
+            ))}
           </div>
           <div className="aspect-video rounded-xl overflow-hidden">
             <img 
-              src="/images/561564733_24980808734892635_6173447473608756971_n.jpg" 
+              src={content?.imageUrl || "/images/561564733_24980808734892635_6173447473608756971_n.jpg"}
               alt="The Bike Mech Workshop" 
               className="w-full h-full object-cover"
             />
@@ -120,12 +124,9 @@ export default function AboutPage() {
               <Target className="w-10 h-10 text-[#22c55e]" />
             </div>
             <div className="text-center lg:text-left">
-              <h2 className="text-2xl font-bold text-white mb-2">Our Mission</h2>
+              <h2 className="text-2xl font-bold text-white mb-2">{content?.missionTitle || "Our Mission"}</h2>
               <p className="text-zinc-400 max-w-2xl">
-                To provide professional, reliable, and affordable bicycle repair services 
-                that keep our community cycling safely. We believe every cyclist deserves 
-                access to quality maintenance, regardless of their bike's value or their 
-                riding experience.
+                {content?.mission || "To provide professional, reliable, and affordable bicycle repair services that keep our community cycling safely. We believe every cyclist deserves access to quality maintenance, regardless of their bike's value or their riding experience."}
               </p>
             </div>
           </div>
