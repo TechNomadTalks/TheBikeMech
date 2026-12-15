@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
 import nodemailer from "nodemailer";
 import { ZodError } from "zod";
@@ -6,9 +7,17 @@ import { contactSchema } from "@/lib/validations/contact";
 
 const RATE_LIMIT = 5;
 const RATE_WINDOW_MS = 60 * 1000;
+const RATE_WINDOW_SECONDS = RATE_WINDOW_MS / 1000;
 const RATE_LIMIT_MAX_ENTRIES = 5000;
 const MAX_REQUEST_BODY_BYTES = 24 * 1024;
 const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
+const RATE_LIMIT_SCRIPT = `
+  local count = redis.call("INCR", KEYS[1])
+  if count == 1 then
+    redis.call("EXPIRE", KEYS[1], ARGV[1])
+  end
+  return {count, redis.call("TTL", KEYS[1])}
+`;
 
 class RequestBodyTooLargeError extends Error {}
 
@@ -60,7 +69,7 @@ function escapeHtml(value: string): string {
   });
 }
 
-function checkRateLimit(ip: string): number | null {
+function checkLocalRateLimit(ip: string): number | null {
   const now = Date.now();
   for (const [key, record] of rateLimitMap) {
     if (now > record.resetTime) rateLimitMap.delete(key);
@@ -80,6 +89,52 @@ function checkRateLimit(ip: string): number | null {
     if (oldestKey) rateLimitMap.delete(oldestKey);
   }
   return null;
+}
+
+async function checkSharedRateLimit(ip: string, url: string, token: string): Promise<number | null> {
+  const endpoint = new URL(url);
+  if (endpoint.protocol !== "https:") {
+    throw new Error("Shared rate-limit endpoint must use HTTPS");
+  }
+
+  const key = `contact:${createHmac("sha256", token).update(ip).digest("hex")}`;
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(["EVAL", RATE_LIMIT_SCRIPT, 1, key, RATE_WINDOW_SECONDS]),
+    cache: "no-store",
+    signal: AbortSignal.timeout(3000),
+  });
+  if (!response.ok) throw new Error("Shared rate-limit service returned an error");
+
+  const payload: unknown = await response.json();
+  if (typeof payload !== "object" || payload === null || !("result" in payload)) {
+    throw new Error("Shared rate-limit service returned an invalid response");
+  }
+
+  const result = payload.result;
+  if (!Array.isArray(result) || typeof result[0] !== "number" || typeof result[1] !== "number") {
+    throw new Error("Shared rate-limit service returned an invalid result");
+  }
+
+  return result[0] > RATE_LIMIT ? Math.max(1, result[1]) : null;
+}
+
+async function checkRateLimit(ip: string): Promise<number | null> {
+  const url = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (url || token) {
+    if (!url || !token) throw new Error("Shared rate-limit configuration is incomplete");
+    return checkSharedRateLimit(ip, url, token);
+  }
+
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Shared rate-limit service is not configured");
+  }
+  return checkLocalRateLimit(ip);
 }
 
 function getClientIP(request: Request): string {
@@ -189,7 +244,16 @@ export async function POST(request: Request) {
   }
 
   const clientIP = getClientIP(request);
-  const retryAfter = checkRateLimit(clientIP);
+  let retryAfter: number | null;
+  try {
+    retryAfter = await checkRateLimit(clientIP);
+  } catch (error) {
+    console.error("Contact API rate limiter error:", error instanceof Error ? error.name : "Unknown error");
+    return NextResponse.json(
+      { error: "Contact service is temporarily unavailable" },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
+  }
   if (retryAfter !== null) {
     return NextResponse.json(
       { error: "Too many requests. Please try again later." },
