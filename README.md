@@ -39,5 +39,6 @@ Configure the following names in the deployment environment:
 - `FACEBOOK_PAGE_ID`
 - `NEXT_PUBLIC_SANITY_PROJECT_ID`
 - `NEXT_PUBLIC_SANITY_DATASET`
+- `SANITY_REVALIDATE_SECRET`
 
 Use `.env.example` as the local configuration reference. Keep deployment-specific values outside source control.
