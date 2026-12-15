@@ -1,6 +1,10 @@
 import { z } from "zod";
 
 export const contactServiceOptions = [
+  "Service Booking",
+  "Bike Purchase Inquiry",
+  "Event Registration",
+  "General Inquiry",
   "Bike Sales",
   "Basic Tune-Up",
   "Full Service",

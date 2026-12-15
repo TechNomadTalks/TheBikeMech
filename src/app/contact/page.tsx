@@ -44,13 +44,17 @@ const Calendar = dynamic(() => import("@/components/ui/calendar").then(mod => ({
 
 export default function ContactPage() {
   const searchParams = useSearchParams();
+  const prefilledService = searchParams.get("service") || "";
+  const prefilledItem = searchParams.get("item") || "";
   const [formData, setFormData] = useState<ContactFormData>({
     name: "",
     email: "",
     phone: "",
-    service: searchParams.get("service") || "",
+    service: prefilledService,
     date: "",
-    message: "",
+    message: prefilledItem
+      ? `${prefilledService === "Bike Purchase Inquiry" ? "Bike inquiry" : prefilledService === "Event Registration" ? "Event registration" : "Booking"}: ${prefilledItem}\n\n`
+      : "",
     website: "",
   });
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
@@ -151,8 +155,21 @@ export default function ContactPage() {
                 <>
                   <h2 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
                     <CalendarDays className="w-5 h-5 text-[#22c55e]" />
-                    Book a Service
+                    {prefilledService === "Bike Purchase Inquiry"
+                      ? "Bike Purchase Inquiry"
+                      : prefilledService === "Event Registration"
+                        ? "Event Registration"
+                        : prefilledService === "General Inquiry"
+                          ? "General Inquiry"
+                          : "Book a Service"}
                   </h2>
+                  {prefilledService || prefilledItem ? (
+                    <div className="mb-6 rounded-lg border border-[#22c55e]/20 bg-[#22c55e]/5 p-4">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-[#22c55e]">Prefilled from website</p>
+                      <p className="mt-1 text-sm text-white">{prefilledService}</p>
+                      {prefilledItem ? <p className="mt-1 text-sm text-zinc-400">{prefilledItem}</p> : null}
+                    </div>
+                  ) : null}
                   <form onSubmit={handleSubmit} className="space-y-6">
                     <input
                       type="text"

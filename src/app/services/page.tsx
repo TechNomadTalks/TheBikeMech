@@ -196,7 +196,7 @@ export default function ServicesPage() {
                     </p>
                   )}
 
-                  <Link href={`/contact?service=${encodeURIComponent(service.name)}`} className="block">
+                  <Link href={`/contact?service=${encodeURIComponent("Service Booking")}&item=${encodeURIComponent(service.name)}`} className="block">
                     <Button className="w-full btn-primary">
                       Book This Service
                     </Button>
