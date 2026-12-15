@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isIP } from "node:net";
 import nodemailer from "nodemailer";
 import { ZodError } from "zod";
 import { contactSchema } from "@/lib/validations/contact";
@@ -59,7 +60,7 @@ function escapeHtml(value: string): string {
   });
 }
 
-function checkRateLimit(ip: string): boolean {
+function checkRateLimit(ip: string): number | null {
   const now = Date.now();
   for (const [key, record] of rateLimitMap) {
     if (now > record.resetTime) rateLimitMap.delete(key);
@@ -69,7 +70,7 @@ function checkRateLimit(ip: string): boolean {
   if (!record) {
     rateLimitMap.set(ip, { count: 1, resetTime: now + RATE_WINDOW_MS });
   } else if (record.count >= RATE_LIMIT) {
-    return false;
+    return Math.max(1, Math.ceil((record.resetTime - now) / 1000));
   } else {
     record.count++;
   }
@@ -78,13 +79,19 @@ function checkRateLimit(ip: string): boolean {
     const oldestKey = rateLimitMap.keys().next().value;
     if (oldestKey) rateLimitMap.delete(oldestKey);
   }
-  return true;
+  return null;
 }
 
 function getClientIP(request: Request): string {
+  const realIP = request.headers.get("x-real-ip")?.trim();
+  if (realIP && isIP(realIP)) return realIP;
+
   const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim();
-  return request.headers.get("x-real-ip") || "unknown";
+  if (forwarded) {
+    const clientIP = forwarded.split(",")[0].trim();
+    if (isIP(clientIP)) return clientIP;
+  }
+  return "unknown";
 }
 
 function isAllowedOrigin(request: Request): boolean {
@@ -182,10 +189,17 @@ export async function POST(request: Request) {
   }
 
   const clientIP = getClientIP(request);
-  if (!checkRateLimit(clientIP)) {
+  const retryAfter = checkRateLimit(clientIP);
+  if (retryAfter !== null) {
     return NextResponse.json(
       { error: "Too many requests. Please try again later." },
-      { status: 429 },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(retryAfter),
+          "Cache-Control": "no-store",
+        },
+      },
     );
   }
 

@@ -46,3 +46,9 @@ Use `.env.example` as the local configuration reference. Keep deployment-specifi
 ## Content publishing
 
 Sanity Studio is available at `/studio`. Bike listings, events, gallery photos, services and FAQs can be published in Sanity and appear on the corresponding public pages. Set `SANITY_REVALIDATE_SECRET` in both Sanity and the deployment environment and configure the Sanity webhook to call `/api/revalidate` for immediate content updates.
+
+## Website security
+
+The contact form validates submissions, limits repeated requests, and protects customer and workshop email content. The reverse proxy forwards requests only to the website application and supplies the client address used by the form's request controls. If the application is deployed across multiple instances, configure a shared rate-limiting service at the hosting or edge layer so request limits are consistent across instances.
+
+Keep deployment secrets in the hosting provider's environment settings. Do not place SMTP credentials, Sanity webhook secrets, or other private configuration in source control.
