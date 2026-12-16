@@ -1,10 +1,9 @@
-import { NextStudio } from 'next-sanity/studio'
-import config from '../../../../sanity.config'
+import StudioClient from '../StudioClient'
 
 export { metadata, viewport } from 'next-sanity/studio'
 
 export const dynamic = 'force-dynamic'
 
 export default function StudioToolPage() {
-  return <NextStudio config={config} />
+  return <StudioClient />
 }

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { MotionConfig } from "framer-motion";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { Navbar } from "@/components/shared/navbar";
@@ -46,29 +48,38 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const requestHeaders = await headers();
+  const pathname = requestHeaders.get("x-pathname");
+  const isStudio = pathname === "/studio" || pathname?.startsWith("/studio/");
+
   return (
     <html lang="en" suppressHydrationWarning>
       <body
         className="font-sans antialiased bg-background text-foreground min-h-screen flex flex-col"
       >
-        <MotionConfig
-          reducedMotion="user"
-          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <Navbar />
-          <main className="flex-1 relative z-10 pt-16 lg:pt-20">
-            {children}
-          </main>
-          <Footer />
-          <BackToTopButton />
-          <WhatsAppButton />
-          <Toaster />
-        </MotionConfig>
+        {isStudio ? (
+          children
+        ) : (
+          <MotionConfig
+            reducedMotion="user"
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Navbar />
+            <main className="flex-1 relative z-10 pt-16 lg:pt-20">
+              {children}
+            </main>
+            <Footer />
+            <BackToTopButton />
+            <WhatsAppButton />
+            <Toaster />
+          </MotionConfig>
+        )}
+        {process.env.NODE_ENV === "production" && <Analytics />}
       </body>
     </html>
   );
