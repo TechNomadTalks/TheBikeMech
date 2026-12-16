@@ -209,6 +209,8 @@ export const structure: StructureResolver = (S) => {
       }),
       S.divider(),
       S.documentTypeListItem('event').title('Events'),
-      ...S.documentTypeListItems().filter((item: any) => item.getId() !== 'event'),
+      ...S.documentTypeListItems().filter(
+        (item) => item.getId() !== 'event' && item.getId() !== 'siteSettings',
+      ),
     ])
 }
