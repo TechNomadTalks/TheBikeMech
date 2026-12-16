@@ -202,7 +202,7 @@ export default function SalesPage() {
                     R{bike.price.toLocaleString("en-ZA")}
                   </p>
                   {bike.description ? (
-                    <p className="mt-3 text-sm text-zinc-400">{bike.description}</p>
+                    <p className="mt-3 line-clamp-3 text-sm text-zinc-400">{bike.description}</p>
                   ) : null}
                   <div className="mt-4 flex items-center justify-between text-xs text-zinc-500">
                     <span>{bike.category || "Pre-owned"}</span>
