@@ -7,7 +7,7 @@ import { Footer } from "@/components/shared/footer";
 import { WhatsAppButton } from "@/components/shared/whatsapp-button";
 import { BackToTopButton } from "@/components/shared/back-to-top";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://thebikemech.co.za";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://the-bike-mech.vercel.app";
 
 export const dynamic = "force-dynamic";
 

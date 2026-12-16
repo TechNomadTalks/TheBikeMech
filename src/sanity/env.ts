@@ -1,8 +1,11 @@
 export const apiVersion =
-  process.env.NEXT_PUBLIC_SANITY_API_VERSION || '2026-02-25'
+  process.env.NEXT_PUBLIC_SANITY_API_VERSION?.trim() || '2026-02-25'
 
-export const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production'
+const configuredDataset = process.env.NEXT_PUBLIC_SANITY_DATASET?.trim()
+const configuredProjectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID?.trim()
 
-export const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'demo'
+export const dataset = configuredDataset || 'production'
 
-export const isConfigured = !!(process.env.NEXT_PUBLIC_SANITY_PROJECT_ID && process.env.NEXT_PUBLIC_SANITY_DATASET)
+export const projectId = configuredProjectId || 'md3a5vqk'
+
+export const isConfigured = !!(configuredProjectId && configuredDataset)
