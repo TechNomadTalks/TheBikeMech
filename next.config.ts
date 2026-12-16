@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
+  ...(process.env.VERCEL ? {} : { output: "standalone" }),
   reactStrictMode: false,
   typescript: {
     ignoreBuildErrors: process.env.NEXT_BUILD_SKIP_TYPECHECK === "1",
